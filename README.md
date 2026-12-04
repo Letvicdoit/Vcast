@@ -38,9 +38,15 @@ several devices at once.
 
 **Send: show OBS on a smart TV**
 
-Right-click the OBS preview (or the Program view in Studio Mode) and choose
-**Cast Program to → your TV**. Vcast finds DLNA TVs on your network and casts
-the Program output to them. The **Vcast** dock has the same controls, and both
+Right-click the OBS preview (or the Program view in Studio Mode). Right under
+the Fullscreen Projector entries, choose **Cast Program to → your TV**. Vcast
+finds DLNA TVs on your network and casts the Program output to them. Right-click
+again and pick another TV to play on two or three TVs at once.
+
+**Vcast TV for Android TV / Google TV / Fire TV**: install `vcast-tv.apk`
+(in `android/tv/`) on the TV with the Downloader app
+(`abahvictor360-sketch.github.io/Vcast/tv`) and OBS can cast to it; phones
+with the Vcast app can too. Steps: [docs/INSTALL.md](docs/INSTALL.md#vcast-tv-for-android-tv-google-tv-and-fire-tv). The **Vcast** dock has the same controls, and both
 can give you a link that opens in VLC.
 
 ➡️ **Installing and using it: [docs/INSTALL.md](docs/INSTALL.md)**
@@ -109,13 +115,13 @@ link it shows in VLC or Kodi (*Open Network Stream*).
 ### Supported receivers
 
 Vcast works with any **UPnP/DLNA MediaRenderer**. This includes most Samsung,
-LG, Sony, Philips, Panasonic, Hisense and TCL smart TVs. It also works with
-Android TV and Google TV when a DLNA receiver app is installed (for example
-BubbleUPnP or Kodi), and with Kodi, Xbox and many AV receivers. Any player
+LG, Sony, Philips, Panasonic, Hisense and TCL smart TVs. Android TV, Google
+TV and Fire TV work with the free **Vcast TV** app (or another DLNA receiver
+app such as Kodi), and Kodi, Xbox and many AV receivers work too. Any player
 that can open an HTTP MPEG‑TS URL works with the link.
 
 Chromecast (Google Cast) and AirPlay use closed protocols and are not
-supported yet. Android TVs with Kodi or a DLNA receiver work today.
+supported yet. Android TVs with Vcast TV, Kodi or a DLNA receiver work today.
 
 ## Building
 

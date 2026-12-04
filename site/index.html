@@ -176,8 +176,9 @@ section { position: relative; padding: 80px 0; overflow-x: clip; }
 .bubble span { font-size: .65rem; font-weight: 800; }
 
 /* downloads (pricing style) */
-.plans { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 40px; }
-@media (max-width: 980px) { .plans { grid-template-columns: repeat(2, 1fr); } }
+.plans { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-top: 40px; }
+@media (max-width: 1380px) { .plans { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .plans { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px) { .plans { grid-template-columns: 1fr; } }
 .plan { background: var(--soft); border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; gap: 14px; position: relative; }
 .plan.recommended { background: #fff; outline: 2px solid var(--ink); box-shadow: var(--shadow); }
@@ -421,6 +422,32 @@ footer { padding: 60px 0 40px; }
             </div>
           </div>
         </div>
+        <div class="panel feature">
+          <span class="eyebrow">Right-click to cast</span>
+          <h3>Send Your Program To Several TVs</h3>
+          <p>Right-click the OBS preview: under <b>Fullscreen Projector</b> you now get <b>Cast Program to</b>. Pick a TV, then right-click again and add a second or third TV. They all play at once.</p>
+          <div class="inner">
+            <div class="inner-head"><b style="color:var(--ink)">Cast Program to</b><span class="tag-btn">3 TVs</span></div>
+            <div class="mini-grid">
+              <div class="mini"><b>✓ Hall</b>TV</div>
+              <div class="mini"><b>✓ Foyer</b>TV</div>
+              <div class="mini"><b>✓ Stage</b>TV</div>
+            </div>
+          </div>
+        </div>
+        <div class="panel feature">
+          <span class="eyebrow">Android TV &amp; Google TV</span>
+          <h3>Vcast TV: Make Any Android TV A Screen</h3>
+          <p>Install the free Vcast TV app on your Android TV, Google TV, Fire TV or TV box and open it. OBS finds it straight away, and phones with the Vcast app or a DLNA casting app can cast to it too.</p>
+          <div class="inner">
+            <div class="inner-head"><b style="color:var(--ink)">Vcast TV (Living Room)</b><span class="tag-btn">Ready</span></div>
+            <div class="mini-grid">
+              <div class="mini"><b>OBS</b>Program</div>
+              <div class="mini"><b>Phones</b>Vcast app</div>
+              <div class="mini"><b>DLNA</b>apps</div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -429,12 +456,12 @@ footer { padding: 60px 0 40px; }
     <div class="wrap center">
       <span class="eyebrow">Integration</span>
       <h2>Seamless With Your Setup</h2>
-      <p class="sub">Vcast is a normal OBS source, so it works with your scenes, filters, transitions, recordings and streams. It can also send your OBS output to a smart TV: just right-click the OBS preview and choose <b>Cast Program to</b>.</p>
+      <p class="sub">Vcast is a normal OBS source, so it works with your scenes, filters, transitions, recordings and streams. It also sends your OBS output to smart TVs: right-click the OBS preview, choose <b>Cast Program to</b> and pick one TV or several at once.</p>
       <div class="bubbles">
         <div class="bubble"><span>OBS</span></div><div class="bubble"><span>iOS</span></div><div class="bubble"><span>iPadOS</span></div>
         <div class="bubble"><span>macOS</span></div><div class="bubble"><span>Android</span></div><div class="bubble"><span>Windows</span></div>
         <div class="bubble"><span>Linux</span></div><div class="bubble"><span>Chrome</span></div><div class="bubble"><span>Edge</span></div>
-        <div class="bubble"><span>Firefox</span></div><div class="bubble"><span>Safari</span></div><div class="bubble"><span>DLNA TV</span></div>
+        <div class="bubble"><span>Firefox</span></div><div class="bubble"><span>Safari</span></div><div class="bubble"><span>DLNA TV</span></div><div class="bubble"><span>Android TV</span></div>
       </div>
     </div>
   </section>
@@ -452,21 +479,21 @@ footer { padding: 60px 0 40px; }
           <h3>Windows</h3><div class="req">Windows 10 / 11, 64-bit</div>
           <div class="file" data-file="windows">Installer<small>.exe · sets up the firewall for you</small></div>
           <a class="btn btn-dark btn-block" data-link="windows" href="https://github.com/abahvictor360-sketch/Vcast/releases/latest">Download for Windows</a>
-          <ul><li>AirPlay receiver</li><li>Android &amp; browser casting</li><li>Cast OBS to a TV</li></ul>
+          <ul><li>AirPlay receiver</li><li>Android &amp; browser casting</li><li>Cast OBS to several TVs</li></ul>
         </div>
         <div class="plan" data-os="mac">
           <span class="rec" hidden>Recommended for you</span>
           <h3>macOS</h3><div class="req">macOS 13+, Apple Silicon &amp; Intel</div>
           <div class="file" data-file="mac">Installer<small>.pkg · universal</small></div>
           <a class="btn btn-dark btn-block" data-link="mac" href="https://github.com/abahvictor360-sketch/Vcast/releases/latest">Download for Mac</a>
-          <ul><li>AirPlay receiver</li><li>Android &amp; browser casting</li><li>Cast OBS to a TV</li></ul>
+          <ul><li>AirPlay receiver</li><li>Android &amp; browser casting</li><li>Cast OBS to several TVs</li></ul>
         </div>
         <div class="plan" data-os="linux">
           <span class="rec" hidden>Recommended for you</span>
           <h3>Linux</h3><div class="req">Ubuntu 24.04, x86_64</div>
           <div class="file" data-file="linux">Package<small>.deb</small></div>
           <a class="btn btn-dark btn-block" data-link="linux" href="https://github.com/abahvictor360-sketch/Vcast/releases/latest">Download for Linux</a>
-          <ul><li>AirPlay receiver</li><li>Android &amp; browser casting</li><li>Cast OBS to a TV</li></ul>
+          <ul><li>AirPlay receiver</li><li>Android &amp; browser casting</li><li>Cast OBS to several TVs</li></ul>
         </div>
         <div class="plan" data-os="android">
           <span class="rec" hidden>Recommended for you</span>
@@ -474,6 +501,13 @@ footer { padding: 60px 0 40px; }
           <div class="file" data-file="android">Vcast app<small>.apk · sender for your phone</small></div>
           <a class="btn btn-dark btn-block" data-link="android" href="https://github.com/abahvictor360-sketch/Vcast/releases/latest">Get the Android app</a>
           <ul><li>Finds OBS automatically</li><li>Quick Settings tile</li><li>Screen + phone audio</li></ul>
+        </div>
+        <div class="plan" data-os="tv">
+          <span class="rec" hidden>Recommended for you</span>
+          <h3>Android TV app</h3><div class="req">Android TV, Google TV, Fire TV (Android 7.1+)</div>
+          <div class="file" data-file="tv">Vcast TV<small>.apk · receiver for your TV</small></div>
+          <a class="btn btn-dark btn-block" data-link="tv" href="https://github.com/abahvictor360-sketch/Vcast/releases/latest">Get the TV app</a>
+          <ul><li>OBS casts to it</li><li>Phones cast to it</li><li>Use several TVs at once</li></ul>
         </div>
       </div>
       <p class="release-note" id="release-note">Files come from the <a href="https://github.com/abahvictor360-sketch/Vcast/releases/latest">latest GitHub release</a>.</p>
@@ -484,7 +518,7 @@ footer { padding: 60px 0 40px; }
     <div class="wrap">
       <div class="center">
         <span class="eyebrow">Guide</span>
-        <h2>Set It Up In 4 Steps</h2>
+        <h2>Set It Up In Minutes</h2>
         <p class="sub">Your phone or laptop must be on the <b>same Wi‑Fi network</b> as the computer running OBS.</p>
       </div>
       <div class="steps">
@@ -544,6 +578,27 @@ footer { padding: 60px 0 40px; }
           <h3>Go live</h3>
           <p>The cast appears in your <b>Program</b> output. Stream, record or project it like any other source. To show two phones side by side, add a second receiver with a different name.</p>
         </div></div>
+
+        <div class="step" id="tv"><div class="n">5</div><div class="body">
+          <h3>Cast OBS to your TVs (optional)</h3>
+          <div class="tabs" role="tablist" data-group="tv">
+            <button class="tab" role="tab" data-tab="cast">Cast to TVs</button>
+            <button class="tab" role="tab" data-tab="atv">Install on Android TV</button>
+          </div>
+          <div class="panel-t" data-group="tv" data-panel="cast"><ol>
+            <li>Turn the TV on. Smart TVs (Samsung, LG, Sony, Hisense, TCL…) work as they are; on an Android TV, open the <b>Vcast TV</b> app.</li>
+            <li>In OBS, <b>right-click the preview</b> (or the Program view in Studio Mode). Under <i>Fullscreen Projector</i>, choose <b>Cast Program to → your TV</b>.</li>
+            <li>To add another TV, right-click again and pick the next one. TVs that are playing have a tick; click a ticked TV to stop just that one, or <b>Stop all casting</b>.</li>
+          </ol>
+          <p class="note">A TV that isn't listed: choose <b>Add by IP…</b> and type the address shown on the TV (the Vcast TV app shows it on screen).</p></div>
+          <div class="panel-t" data-group="tv" data-panel="atv" hidden><ol>
+            <li>On the TV, install the free <b>Downloader</b> app (by AFTVnews) from the Google Play Store or Amazon Appstore.</li>
+            <li>Open Downloader and type <code>abahvictor360-sketch.github.io/Vcast/tv</code>. It downloads <b>vcast-tv.apk</b>.</li>
+            <li>When asked, allow Downloader to <b>install unknown apps</b> (Settings → Apps → Security &amp; restrictions → Unknown sources, or Settings → My Fire TV → Developer options on Fire TV), then tap <b>Install</b> and <b>Open</b>.</li>
+            <li>Vcast TV shows <i>Ready</i> with the TV's name. Keep it open, or leave it running in the background, and cast to it from OBS. Do the same on every TV you want to use.</li>
+          </ol>
+          <p class="note">No Downloader? Copy <b>vcast-tv.apk</b> to a USB stick and open it with a file manager on the TV, or use <code>adb install vcast-tv.apk</code>.</p></div>
+        </div></div>
       </div>
     </div>
   </section>
@@ -582,6 +637,14 @@ footer { padding: 60px 0 40px; }
           <li>Tap <b>Connect by address</b> and type the IP shown in the Vcast dock, e.g. <code>192.168.1.20</code>.</li>
           <li>Windows: set the Wi‑Fi to <b>Private</b>. Firewalls must allow UDP 48689 and TCP 48690.</li>
         </ul></details>
+        <details><summary>My TV doesn't appear under Cast Program to</summary><ul>
+          <li>The TV and the OBS computer must be on the same network, with no VPN. Click <b>Search for TVs</b> to look again.</li>
+          <li>Android TV: open the <b>Vcast TV</b> app first. Other TVs: turn on screen sharing / DLNA / "Media sharing" in the TV's network settings.</li>
+          <li>Use <b>Add by IP…</b> with the TV's address. Windows: set the network to <b>Private</b> so OBS can reach the TV.</li>
+          <li>Chromecast-only devices without DLNA can't be used. Install Vcast TV on Google TV models instead.</li>
+        </ul></details>
+        <details><summary>Can I cast to more than one TV at once?</summary>
+          <p>Yes. Right-click the OBS preview, choose <b>Cast Program to</b> and pick a TV; then right-click again and pick another. Every ticked TV plays the same Program. In the Vcast dock you can also Ctrl+click several TVs and press <b>Cast to TV</b>. Each TV adds a little load on Wi‑Fi, so wired TVs are best for three or more.</p></details>
         <details><summary>Some apps show a black screen or no sound</summary>
           <p>Netflix, Disney+, Prime Video, banking apps and similar protected apps block screen recording, on iPhone and Android alike, so they show black in OBS. On Android, a few apps also refuse to share their sound. This is the app's choice and no casting tool can get around it. YouTube, games, photos, browsers and most apps work.</p></details>
         <details><summary>How do I stop casting?</summary>
@@ -642,6 +705,7 @@ footer { padding: 60px 0 40px; }
         <a class="store" data-link="windows" href="https://github.com/abahvictor360-sketch/Vcast/releases/latest">⬇ Windows</a>
         <a class="store" data-link="mac" href="https://github.com/abahvictor360-sketch/Vcast/releases/latest">⬇ macOS</a>
         <a class="store" data-link="android" href="https://github.com/abahvictor360-sketch/Vcast/releases/latest">⬇ Android</a>
+        <a class="store" data-link="tv" href="https://github.com/abahvictor360-sketch/Vcast/releases/latest">⬇ Android TV</a>
       </div>
     </div>
     <div class="legal">
@@ -655,7 +719,8 @@ footer { padding: 60px 0 40px; }
 (() => {
   const REPO = 'abahvictor360-sketch/Vcast';
   const ua = navigator.userAgent;
-  const os = /Android/.test(ua) ? 'android'
+  const os = /Android/.test(ua) && /\bTV\b|GoogleTV|AFT[A-Z]|BRAVIA|SmartTV|Leanback/i.test(ua) ? 'tv'
+    : /Android/.test(ua) ? 'android'
     : /iPhone|iPad|iPod/.test(ua) ? 'ios'
     : /Mac OS X/.test(ua) ? 'mac'
     : /Windows/.test(ua) ? 'windows'
@@ -671,13 +736,14 @@ footer { padding: 60px 0 40px; }
     tabs.forEach((t) => t.addEventListener('click', () => select(t.dataset.tab)));
     select(group === 'install'
       ? ({ windows: 'win', mac: 'mac', linux: 'lin' }[os] || 'win')
+      : group === 'tv' ? (os === 'tv' ? 'atv' : 'cast')
       : ({ ios: 'ios', mac: 'ios', android: 'android' }[os] || 'laptop'));
   });
 
   const recommended = os === 'ios' ? 'mac' : os;
   const plan = document.querySelector(`.plan[data-os="${recommended}"]`);
   if (plan) { plan.classList.add('recommended'); plan.querySelector('.rec').hidden = false; }
-  const labels = { windows: 'Download for Windows', mac: 'Download for Mac', linux: 'Download for Linux', android: 'Get the Android app', ios: 'Download for your Mac or PC' };
+  const labels = { windows: 'Download for Windows', mac: 'Download for Mac', linux: 'Download for Linux', android: 'Get the Android app', tv: 'Get the TV app', ios: 'Download for your Mac or PC' };
   document.getElementById('hero-label').textContent = labels[os];
   if (os === 'ios') document.getElementById('hero-meta').textContent =
     'Nothing to install on iPhone: put Vcast on the computer running OBS, then use Screen Mirroring.';
@@ -686,7 +752,8 @@ footer { padding: 60px 0 40px; }
     windows: /windows-x64.*Installer\.exe$/i,
     mac: /macos.*\.pkg$/i,
     linux: /x86_64-linux-gnu\.deb$/i,
-    android: /\.apk$/i,
+    android: /vcast-android.*\.apk$/i,
+    tv: /vcast-tv.*\.apk$/i,
   };
   fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } })
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))

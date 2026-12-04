@@ -14,6 +14,7 @@ or the [latest release](https://github.com/abahvictor360-sketch/Vcast/releases/l
 | Mac (macOS 13+, Apple Silicon and Intel) | `vcast-…-macos-universal.pkg` |
 | Ubuntu 24.04 | `vcast-…-x86_64-linux-gnu.deb` |
 | Android phone or tablet | `vcast-android.apk` (see [Android app](#android-app) below) |
+| Android TV, Google TV, Fire TV | `vcast-tv.apk` (see [Vcast TV](#vcast-tv-for-android-tv-google-tv-and-fire-tv) below) |
 
 iPhones, iPads and Macs need nothing extra: they cast with their built-in
 Screen Mirroring.
@@ -213,17 +214,55 @@ OBS (in Studio Mode, the **Program** screen on the right) and open **Cast
 Program to**. Vcast lists the TVs it found on your network:
 
 - Click a TV to cast the Program output to it. It gets a tick while casting.
-- **Stop** ends the cast. **Search for TVs** looks again, and **Add by IP...**
-  adds a TV that wasn't found.
+- **Several TVs at once:** right-click again and click another TV. It is added
+  to the TVs already playing; all of them show the same Program. Two or three
+  TVs work well; wired TVs are best if you use more.
+- Click a ticked TV to stop just that one. **Stop all casting** stops every TV.
+  **Search for TVs** looks again, and **Add by IP...** adds a TV that wasn't
+  found.
 - **Start link** gives a link to open in VLC, Kodi or a phone player, and
   **Copy link** copies it.
 
 The same controls are in the **Vcast** dock (**Docks → Vcast**): select a TV
-and press **Cast**.
+(Ctrl+click to select several) and press **Cast**.
 
 The TV must be on the same network and support DLNA / "screen share" / "media
 renderer". Most Samsung, LG, Sony, Philips, Panasonic, Hisense and TCL smart
 TVs do. TVs buffer for 2–5 seconds before the picture appears.
+
+### Vcast TV for Android TV, Google TV and Fire TV
+
+Install the free **Vcast TV** app on an Android TV, Google TV, Fire TV or
+Android TV box (Android 7.1 or newer) and it becomes a screen that OBS can
+cast to. Phones with the Vcast app, and DLNA casting apps, can cast to it too.
+Put it on as many TVs as you like and cast to all of them at once.
+
+**Install it with the Downloader app (easiest, no computer needed):**
+
+1. On the TV, open the **Google Play Store** (or the **Amazon Appstore** on
+   Fire TV), search for **Downloader** (by AFTVnews) and install it.
+2. Allow Downloader to install apps:
+   - **Android TV / Google TV:** Settings → Apps → Security & restrictions →
+     **Unknown sources** → turn on **Downloader**. (On some TVs: Settings →
+     Device Preferences → Security & restrictions.)
+   - **Fire TV:** Settings → My Fire TV → Developer options →
+     **Install unknown apps** → turn on **Downloader**. If you don't see
+     Developer options, open Settings → My Fire TV → About and click the
+     device name 7 times.
+3. Open Downloader, type `abahvictor360-sketch.github.io/Vcast/tv` and press
+   **Go**. It downloads `vcast-tv.apk`.
+4. Press **Install**, then **Open**.
+
+**Other ways to install:** copy `vcast-tv.apk` from the
+[latest release](https://github.com/abahvictor360-sketch/Vcast/releases/latest)
+to a USB stick and open it with a file manager on the TV, or from a computer
+run `adb connect <tv-ip>` and `adb install vcast-tv.apk`.
+
+**Use it:** open **Vcast TV**. It shows *Ready*, the TV's name and its IP
+address. In OBS, right-click the preview → **Cast Program to** → pick the TV.
+If the TV isn't listed, choose **Add by IP...** and type the address shown on
+the TV. Do the same on every TV, then add them one by one from the right-click
+menu to play the Program on all of them at once.
 
 ## Troubleshooting
 
