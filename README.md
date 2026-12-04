@@ -115,8 +115,11 @@ link it shows in VLC or Kodi (*Open Network Stream*).
   - You can also use **Add by IP...** with the TV's IP address.
 - **The TV says the format is not supported.** Try 1080p or 720p and the x264
   encoder. Some older TVs can't handle 4K or very high bitrates.
-- **Delay.** TVs buffer live streams, so expect 2–6 seconds of delay. Use
-  the link in VLC or mpv for lower delay.
+- **Delay.** Smart TVs buffer live streams, so expect 2–6 seconds of delay.
+  The **Vcast TV** app stays close to live: when it falls behind (a Wi‑Fi
+  hiccup, say) it plays slightly faster until it is about half a second
+  behind, and if it is more than 3 seconds behind it reconnects straight to
+  the live picture. The link in VLC or mpv is also low-delay.
 
 ### Supported receivers
 

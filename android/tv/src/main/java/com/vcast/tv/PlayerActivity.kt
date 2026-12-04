@@ -161,7 +161,10 @@ class PlayerActivity : Activity(), CastHub.PlayerUi, DlnaPlayback.Host {
 
     // ------------------------------------------------------------------ DlnaPlayback.Host
 
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     override fun attachPlayer(player: ExoPlayer, live: Boolean) {
+        // Keep the last picture while a live cast reconnects to catch up.
+        playerView.setKeepContentOnPlayerReset(live)
         playerView.player = player
         player.removeListener(videoListener)
         player.addListener(videoListener)

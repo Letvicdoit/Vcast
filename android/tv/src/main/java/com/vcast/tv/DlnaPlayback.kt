@@ -50,6 +50,8 @@ class DlnaPlayback(private val context: Context, private val host: Host) {
         private set
     private var playerLive = false
     private var retries = 0
+    /** When live playback last (re)started, for LiveCatchUp's rejoin cooldown. */
+    private var lastRejoinAt = 0L
     private var imageThread: Thread? = null
     private var volume = 1f
     private var muted = false
@@ -63,7 +65,7 @@ class DlnaPlayback(private val context: Context, private val host: Host) {
     private val ticker = object : Runnable {
         override fun run() {
             tick()
-            CastHub.main.postDelayed(this, 500)
+            CastHub.main.postDelayed(this, LiveCatchUp.TICK_MS)
         }
     }
 
@@ -86,10 +88,9 @@ class DlnaPlayback(private val context: Context, private val host: Host) {
             player = it
             host.attachPlayer(it, m.isLiveStream)
         }
-        val item = MediaItem.Builder().setUri(Uri.parse(m.uri))
-        mimeFor(m)?.let { item.setMimeType(it) }
-        p.setMediaItem(item.build())
+        p.setMediaItem(itemFor(m))
         p.setPlaybackParameters(PlaybackParameters.DEFAULT)
+        lastRejoinAt = android.os.SystemClock.elapsedRealtime()
         applyVolume()
         p.playWhenReady = true
         p.prepare()
@@ -239,16 +240,30 @@ class DlnaPlayback(private val context: Context, private val host: Host) {
         val duration = if (p.duration == C.TIME_UNSET) -1 else p.duration
         CastHub.playerSeekable = p.isCurrentMediaItemSeekable
         CastHub.renderer?.reportPosition(p.currentPosition, duration, p.isCurrentMediaItemSeekable)
-        // Live latency control: play slightly faster while too much is buffered.
-        if (media?.isLiveStream == true && p.isPlaying) {
+        // Live latency control: stay close to live (see LiveCatchUp).
+        val m = media
+        if (m != null && m.isLiveStream && p.isPlaying) {
             val ahead = p.bufferedPosition - p.currentPosition
-            val speed = p.playbackParameters.speed
-            if (ahead > CATCH_UP_ABOVE_MS && speed == 1f) {
-                p.setPlaybackParameters(PlaybackParameters(CATCH_UP_SPEED))
-            } else if (ahead < CATCH_UP_UNTIL_MS && speed != 1f) {
-                p.setPlaybackParameters(PlaybackParameters.DEFAULT)
+            val now = android.os.SystemClock.elapsedRealtime()
+            when (val a = LiveCatchUp.decide(ahead, p.playbackParameters.speed, now - lastRejoinAt)) {
+                is LiveCatchUp.Action.Speed ->
+                    if (a.speed != p.playbackParameters.speed) p.setPlaybackParameters(PlaybackParameters(a.speed))
+                LiveCatchUp.Action.Rejoin -> {
+                    // Reconnect: the sender starts us again at its newest keyframe.
+                    lastRejoinAt = now
+                    p.setPlaybackParameters(PlaybackParameters.DEFAULT)
+                    p.setMediaItem(itemFor(m))
+                    p.prepare()
+                    p.playWhenReady = true
+                }
             }
         }
+    }
+
+    private fun itemFor(m: MediaRenderer.Media): MediaItem {
+        val item = MediaItem.Builder().setUri(Uri.parse(m.uri))
+        mimeFor(m)?.let { item.setMimeType(it) }
+        return item.build()
     }
 
     private fun mimeFor(m: MediaRenderer.Media): String? {
@@ -294,12 +309,11 @@ class DlnaPlayback(private val context: Context, private val host: Host) {
 
     companion object {
         private const val LIVE_MIN_BUFFER_MS = 500
-        private const val LIVE_MAX_BUFFER_MS = 2000
+        // Room to pull everything the sender has, so the delay shows up here (where
+        // LiveCatchUp sees and removes it) rather than hiding in the network.
+        private const val LIVE_MAX_BUFFER_MS = 5000
         private const val LIVE_START_MS = 300
         private const val LIVE_REBUFFER_MS = 500
-        private const val CATCH_UP_ABOVE_MS = 1500L
-        private const val CATCH_UP_UNTIL_MS = 700L
-        private const val CATCH_UP_SPEED = 1.08f
         private const val MAX_RETRIES = 5
     }
 }
