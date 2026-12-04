@@ -1,6 +1,7 @@
 ## What's new in 1.3.2
 
 - **The picture fills the TV screen.** OBS now sends TVs a full 1920 x 1080 (16:9) picture by default, whatever the shape of your OBS canvas, so there are no black bars around it. (Vcast settings → Resolution → *Same as OBS output* brings back the old behaviour.)
+- **Vcast TV stays close to live.** When a cast falls behind (a Wi-Fi hiccup, say), Vcast TV plays slightly faster, with normal-pitch sound, until it is about half a second behind; more than 3 seconds behind, it reconnects straight to the live picture. Changes in OBS (or OBSpad) show on the TV in about a second.
 - **Vcast TV: Picture setting.** *Fill screen* (default), *Fit (black bars)* or *Zoom (crop edges)*. Change it on the Vcast TV home screen, or press **OK** / **Menu** on the remote while a cast is showing. Upright phone screens are always shown whole in *Fill screen*.
 
 ## What's new in 1.3.1
