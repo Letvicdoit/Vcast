@@ -260,7 +260,15 @@ Put it on as many TVs as you like and cast to all of them at once.
 to a USB stick and open it with a file manager on the TV, or from a computer
 run `adb connect <tv-ip>` and `adb install vcast-tv.apk`.
 
-**Use it:** open **Vcast TV**. It shows *Ready*, the TV's name and its IP
+**Vcast in the TV's Inputs list:** once installed, **Vcast** is registered as a
+TV input. On Sony, Philips, TCL, Hisense and other Android / Google TV
+televisions, press the remote's **Input / Source** button and choose **Vcast**,
+like HDMI 1. (Some TVs hide app inputs until you turn them on under
+Settings → Inputs.) On streaming boxes (Chromecast with Google TV, Shield,
+Mi Box) it appears as a channel source in the **Live Channels** app. Fire TV has
+no input list; use the app there.
+
+**Use it:** open **Vcast TV**, or switch to the **Vcast** input. It shows *Ready*, the TV's name and its IP
 address. In OBS, right-click the preview → **Cast Program to** → pick the TV.
 If the TV isn't listed, choose **Add by IP...** and type the address shown on
 the TV. Do the same on every TV, then add them one by one from the right-click

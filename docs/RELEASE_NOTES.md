@@ -1,3 +1,7 @@
+## What's new in 1.3.1
+
+- **Vcast is now a TV input.** Install Vcast TV (`vcast-tv.apk`) and **"Vcast"** is registered as an input on the TV, alongside HDMI. Pick it from the TV's Inputs / Source list (Sony, Philips, TCL, Hisense and other Android / Google TV televisions) or from the Live Channels app (Chromecast with Google TV, Shield and other streaming boxes). It shows what OBS or a phone is casting, or a "waiting for a cast" screen with the TV's name and IP. Fire TV has no input list; there Vcast TV works as a normal app.
+
 ## What's new in 1.3.0
 
 - **Cast the Program to several TVs at once.** Right-click the OBS preview: **Cast Program to** now sits right under the projector entries. Pick a TV, right-click again to add a 2nd or 3rd TV; click a ticked TV to stop just that one, or **Stop all casting**.
