@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Vcast TV</string>
+    <string name="title">Vcast TV</string>
+    <string name="receiver_name_label">This TV is called</string>
+    <string name="ip_address">IP address: %1$s</string>
+    <string name="ip_unknown">IP address: not connected to a network</string>
+    <string name="status_starting">Starting…</string>
+    <string name="status_ready">Ready. Waiting for a cast…</string>
+    <string name="status_dlna">Playing: %1$s</string>
+    <string name="status_mirror">Mirroring %1$s</string>
+    <string name="status_no_network">Connect the TV to the same network as your PC or phone.</string>
+    <string name="how_to">How to cast to this TV</string>
+    <string name="instr_obs">OBS: right-click the preview → Cast Program to → %1$s</string>
+    <string name="instr_phone">Android phone: open the Vcast app and pick %1$s</string>
+    <string name="instr_other">Other apps: cast to %1$s (DLNA)</string>
+    <string name="instr_ip">If %1$s does not show up, use “Add by IP…” in OBS with %2$s.</string>
+    <string name="rename">Rename</string>
+    <string name="rename_title">Receiver name</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="reset_default">Default</string>
+    <string name="boot_on">Start when the TV turns on: On</string>
+    <string name="boot_off">Start when the TV turns on: Off</string>
+    <string name="overlay">Allow opening casts from the background</string>
+    <string name="overlay_unavailable">This TV does not offer that setting.</string>
+    <string name="notification_title">Vcast TV is ready</string>
+    <string name="notification_text">Cast to “%1$s” from OBS, the Vcast app or any DLNA app.</string>
+    <string name="channel_service">Receiver running</string>
+    <string name="channel_cast">Incoming casts</string>
+    <string name="cast_arrived_title">Incoming cast</string>
+    <string name="cast_arrived_text">Open Vcast TV to watch.</string>
+    <string name="mirror_waiting">Waiting for video from %1$s…</string>
+    <string name="player_connecting">Connecting…</string>
+    <string name="player_retrying">Connection lost, retrying (%1$d/%2$d)…</string>
+    <string name="player_error">Could not play this media: %1$s</string>
+</resources>
