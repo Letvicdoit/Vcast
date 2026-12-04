@@ -9,7 +9,7 @@
  *   airplay-smoke --fpdecrypt <keymsg hex (164 bytes)> <ekey hex (72 bytes)>
  *       prints the AES key UxPlay's FairPlay code derives (test helper)
  *
- * Copyright (C) 2026 Vcast contributors
+ * Copyright (C) 2026 Victor Abah and Vcast contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 #include <stdarg.h>

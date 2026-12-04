@@ -1,7 +1,7 @@
 /*
  * Vcast AirPlay receiver: wrapper around UxPlay's raop/dnssd library.
  *
- * Copyright (C) 2026 Vcast contributors
+ * Copyright (C) 2026 Victor Abah and Vcast contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 

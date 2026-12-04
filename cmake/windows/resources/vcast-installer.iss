@@ -10,7 +10,8 @@
 AppId={{6E1C2B4A-8D3F-4F0B-9C55-7A1E2D9B3C40}
 AppName=Vcast for OBS Studio
 AppVersion={#AppVersion}
-AppPublisher=Vcast contributors
+AppPublisher=Victor Abah
+AppCopyright=Copyright (C) 2026 Victor Abah
 AppPublisherURL=https://github.com/abahvictor360-sketch/Vcast
 ; OBS Studio 28+ loads plugins from this machine-wide folder.
 DefaultDirName={commonappdata}\obs-studio\plugins\vcast
@@ -30,7 +31,7 @@ LicenseFile={#SourceDir}\..\..\..\LICENSE
 SetupLogging=yes
 
 [Messages]
-WelcomeLabel2=This will install Vcast [ver] into OBS Studio.%n%nVcast lets iPhones, Android phones and laptops (including Win + K) cast their screen into OBS, and casts OBS to smart TVs on your network.%n%nPlease close OBS Studio before continuing.
+WelcomeLabel2=This will install Vcast [ver] into OBS Studio. Vcast is developed by Victor Abah.%n%nVcast lets iPhones, Android phones and laptops (including Win + K) cast their screen into OBS, and casts OBS to smart TVs on your network.%n%nPlease close OBS Studio before continuing.
 
 [Tasks]
 Name: "wirelessdisplay"; Description: "Enable Win+K casting into OBS (installs Windows' Wireless Display feature; needs internet, can take a few minutes)"

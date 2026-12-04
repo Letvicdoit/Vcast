@@ -4,7 +4,7 @@
  * a comparison against the original OpenSSL implementation, including a full
  * pair-verify handshake with an OpenSSL client and an SRP pair-setup-pin.
  *
- * Copyright (C) 2026 Vcast contributors
+ * Copyright (C) 2026 Victor Abah and Vcast contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 #include <stdio.h>

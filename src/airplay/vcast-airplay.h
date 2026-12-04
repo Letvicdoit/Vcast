@@ -4,7 +4,7 @@
  * audio) can target OBS. Video and audio are delivered compressed and already
  * decrypted; decoding (e.g. with FFmpeg) is up to the caller.
  *
- * Copyright (C) 2026 Vcast contributors
+ * Copyright (C) 2026 Victor Abah and Vcast contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * Threads: every callback is invoked from an internal thread, never from the

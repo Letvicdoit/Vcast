@@ -1,6 +1,6 @@
 /*
 Vcast - cast OBS to TVs and players on your local network
-Copyright (C) 2026 Vcast contributors
+Copyright (C) 2026 Victor Abah and Vcast contributors
 
 This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -25,6 +25,7 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 #include <obs-frontend-api.h>
 
 #include <obs-module.h>
+#include <plugin-support.h>
 #include <util/config-file.h>
 
 #include <QApplication>
@@ -161,6 +162,11 @@ VcastDock::VcastDock(QWidget *parent) : QWidget(parent)
 	bottomRow->addStretch(1);
 	bottomRow->addWidget(clientsLabel_);
 	layout->addLayout(bottomRow);
+
+	auto *creditLabel = new QLabel(QString(T("Vcast.Credit")).arg(PLUGIN_VERSION), this);
+	creditLabel->setOpenExternalLinks(true);
+	creditLabel->setStyleSheet("color: palette(mid); font-size: small;");
+	layout->addWidget(creditLabel);
 
 	connect(searchButton_, &QPushButton::clicked, this, &VcastDock::search);
 	connect(addButton_, &QPushButton::clicked, this, &VcastDock::addByAddress);

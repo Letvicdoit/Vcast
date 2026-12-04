@@ -1,6 +1,6 @@
 /*
 Vcast - cast OBS to TVs and players on your local network
-Copyright (C) 2026 Vcast contributors
+Copyright (C) 2026 Victor Abah and Vcast contributors
 
 This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -31,6 +31,7 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 
 OBS_DECLARE_MODULE()
 OBS_MODULE_USE_DEFAULT_LOCALE(PLUGIN_NAME, "en-US")
+OBS_MODULE_AUTHOR("Victor Abah")
 
 MODULE_EXPORT const char *obs_module_description(void)
 {

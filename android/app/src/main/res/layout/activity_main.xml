@@ -167,5 +167,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/add_tile" />
+
+        <TextView
+            android:id="@+id/credit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:gravity="center"
+            android:text="@string/credit"
+            android:textAppearance="@android:style/TextAppearance.Material.Caption" />
     </LinearLayout>
 </ScrollView>

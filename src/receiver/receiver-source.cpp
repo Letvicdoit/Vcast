@@ -1,6 +1,6 @@
 /*
 Vcast - cast to and from OBS on your local network
-Copyright (C) 2026 Vcast contributors
+Copyright (C) 2026 Victor Abah and Vcast contributors
 
 This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -678,6 +678,7 @@ obs_properties_t *receiver_properties(void *ptr)
 	if (data && !data->receiver->airplay_error().empty())
 		help += "\n\nAirPlay: " + data->receiver->airplay_error();
 #endif
+	help += std::string("\n\n") + obs_module_text("Vcast.Receiver.Help.Credit");
 	obs_property_t *info = obs_properties_add_text(props, "help", help.c_str(), OBS_TEXT_INFO);
 	obs_property_text_set_info_word_wrap(info, true);
 

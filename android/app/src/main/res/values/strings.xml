@@ -34,4 +34,5 @@
     <string name="tile_connecting">Connecting…</string>
     <string name="looking_for">Looking for %1$s…</string>
     <string name="not_reachable">%1$s is not reachable. Pick a receiver.</string>
+    <string name="credit">Vcast · developed by Victor Abah</string>
 </resources>
