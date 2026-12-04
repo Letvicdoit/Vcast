@@ -23,7 +23,7 @@ object CastHub {
 
     enum class Mode { IDLE, DLNA, MIRROR }
 
-    /** Implemented by PlayerActivity. Called on the main thread. */
+    /** Shows DLNA casts: PlayerActivity or the TV input session. Called on the main thread. */
     interface PlayerUi {
         fun play(media: MediaRenderer.Media)
         fun pause()
@@ -31,14 +31,29 @@ object CastHub {
         fun stopFromRemote()
         fun seekTo(positionMs: Long)
         fun applyVolume(volume: Int, muted: Boolean)
+        /** Stops showing the cast without ending it, returning what was playing (hand-over). */
+        fun detachMedia(): MediaRenderer.Media?
     }
 
-    /** Implemented by MirrorActivity. Called on the main thread. */
+    /** Shows phone mirrors: MirrorActivity or the TV input session. Called on the main thread. */
     interface MirrorUi {
         fun close()
         fun onVideoSize(width: Int, height: Int)
         fun onDeviceName(name: String)
     }
+
+    /** The "Vcast" TV input session currently being watched, if any. */
+    interface TifTarget : PlayerUi, MirrorUi {
+        /** Tuned to the Vcast channel and has a surface. */
+        val canTakeCast: Boolean
+        /** Start showing the phone mirror (decoder output goes to the session surface). */
+        fun showMirror()
+        /** Name, IP or mode changed: redraw the idle screen. */
+        fun refresh()
+    }
+
+    var tifTarget: TifTarget? = null
+        private set
 
     var renderer: MediaRenderer? = null
         private set
@@ -88,6 +103,7 @@ object CastHub {
 
     private fun changed() {
         for (l in listeners.toList()) l()
+        tifTarget?.refresh()
     }
 
     fun init(app: Application) {
@@ -209,6 +225,12 @@ object CastHub {
         if (!running) return
         endMirror()
         setMode(Mode.DLNA, media.title ?: media.uri)
+        // Being watched through the Vcast TV input: play inside it instead of an activity.
+        val tif = tifTarget?.takeIf { it.canTakeCast }
+        if (tif != null && playerUi !== tif) {
+            playerUi?.detachMedia()
+            playerUi = tif
+        }
         val ui = playerUi
         if (ui != null) {
             ui.play(media)
@@ -277,7 +299,12 @@ object CastHub {
         videoWidth = 0
         videoHeight = 0
         setMode(Mode.MIRROR, peer)
-        if (mirrorUi == null) {
+        val tif = tifTarget?.takeIf { it.canTakeCast }
+        if (tif != null) {
+            if (mirrorUi !== tif) mirrorUi?.close()
+            mirrorUi = tif
+            tif.showMirror()
+        } else if (mirrorUi == null) {
             launcher(Intent(appContext, MirrorActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
     }
@@ -297,6 +324,41 @@ object CastHub {
     }
 
     val mirrorActive: Boolean get() = mirrorSession != 0L
+
+    // ------------------------------------------------------------------ TV input (TIF)
+
+    /** A TV input session started watching the Vcast channel (with a surface). Takes over
+     *  whatever cast is currently shown in an activity. */
+    fun tifReady(target: TifTarget) {
+        tifTarget = target
+        if (!target.canTakeCast) return
+        val ui = playerUi
+        if (mode == Mode.DLNA && ui != null && ui !== target) {
+            val m = ui.detachMedia() ?: renderer?.currentMedia
+            playerUi = target
+            if (m != null) target.play(m)
+        }
+        val mu = mirrorUi
+        if (mode == Mode.MIRROR && mirrorSession != 0L && mu !== target) {
+            mu?.close()
+            mirrorUi = target
+            target.showMirror()
+        }
+    }
+
+    /** The session stopped watching (released, surface gone or tuned away). Ends its cast. */
+    fun tifGone(target: TifTarget, endCasts: Boolean) {
+        if (tifTarget === target) tifTarget = null
+        if (playerUi === target) {
+            playerUi = null
+            if (endCasts) renderer?.reportState(MediaRenderer.TransportState.STOPPED)
+            if (mode == Mode.DLNA) setMode(Mode.IDLE, "")
+        }
+        if (mirrorUi === target) {
+            mirrorUi = null
+            if (endCasts) mirrorClosedByUser()
+        }
+    }
 
     private fun setMode(m: Mode, d: String) {
         mode = m

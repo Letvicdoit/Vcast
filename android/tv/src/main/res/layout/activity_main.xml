@@ -76,6 +76,11 @@
             style="@style/Instruction" />
 
         <TextView
+            android:id="@+id/instr_inputs"
+            style="@style/Instruction"
+            android:text="@string/instr_inputs" />
+
+        <TextView
             android:id="@+id/instr_ip"
             style="@style/Instruction"
             android:textSize="16sp" />

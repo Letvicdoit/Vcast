@@ -35,4 +35,11 @@
     <string name="player_connecting">Connecting…</string>
     <string name="player_retrying">Connection lost, retrying (%1$d/%2$d)…</string>
     <string name="player_error">Could not play this media: %1$s</string>
+    <string name="input_label">Vcast</string>
+    <string name="tif_waiting">Vcast · waiting for a cast</string>
+    <string name="tif_channel_description">Cast from OBS, the Vcast phone app or any DLNA app.</string>
+    <string name="tif_setup_running">Adding the Vcast channel…</string>
+    <string name="tif_setup_done">Vcast channel added.</string>
+    <string name="tif_setup_failed">This TV does not let apps add channels. Open the Vcast TV app instead.</string>
+    <string name="instr_inputs">Vcast also appears in your TV\'s Inputs list (on supported TVs).</string>
 </resources>

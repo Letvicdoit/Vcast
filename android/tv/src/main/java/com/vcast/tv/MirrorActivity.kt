@@ -30,28 +30,35 @@ class MirrorActivity : Activity(), CastHub.MirrorUi {
         if (w > 0) onVideoSize(w, h)
         findViewById<SurfaceView>(R.id.surface).holder.addCallback(object : SurfaceHolder.Callback {
             override fun surfaceCreated(holder: SurfaceHolder) {
-                CastHub.decoder.setSurface(holder.surface)
+                CastHub.decoder.setSurface(holder.surface, this@MirrorActivity)
             }
 
             override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {}
 
             override fun surfaceDestroyed(holder: SurfaceHolder) {
-                CastHub.decoder.setSurface(null)
+                CastHub.decoder.clearSurface(this@MirrorActivity)
             }
         })
     }
 
     override fun onResume() {
         super.onResume()
+        CastHub.main.removeCallbacks(leaveCheck)
         ReceiverService.cancelCastNotification(this)
+    }
+
+    private val leaveCheck = Runnable {
+        // Still ours after leaving the screen (not handed to the TV input): end the mirror.
+        if (!closing && CastHub.mirrorUi === this) leave()
     }
 
     override fun onStop() {
         super.onStop()
-        if (!isFinishing && !isChangingConfigurations) leave()
+        if (!isFinishing && !isChangingConfigurations) CastHub.main.postDelayed(leaveCheck, PlayerActivity.LEAVE_GRACE_MS)
     }
 
     override fun onDestroy() {
+        CastHub.main.removeCallbacks(leaveCheck)
         if (CastHub.mirrorUi === this) CastHub.mirrorUi = null
         super.onDestroy()
     }

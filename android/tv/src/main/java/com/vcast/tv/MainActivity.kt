@@ -17,6 +17,7 @@ import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import com.vcast.tv.dlna.SsdpServer
+import com.vcast.tv.tif.TifChannels
 
 /** Home screen (10-foot UI): receiver name, IP address, status and how to cast. */
 class MainActivity : Activity() {
@@ -54,6 +55,9 @@ class MainActivity : Activity() {
         rename.requestFocus()
 
         ReceiverService.start(this)
+        // Register the "Vcast" TV input channel without making the user run setup.
+        TifChannels.ensureAsync(this)
+        findViewById<View>(R.id.instr_inputs).visibility = if (TifChannels.isSupported(this)) View.VISIBLE else View.GONE
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
         }

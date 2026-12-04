@@ -65,13 +65,43 @@ class MirrorDecoder(private val onVideoSize: (width: Int, height: Int) -> Unit) 
         }
     }
 
-    /** Sets (or clears) the output surface; blocks until the decoder has let go of the old one. */
-    fun setSurface(surface: Surface?) {
+    private var surfaceOwner: Any? = null
+
+    /**
+     * Sets the output surface for [owner] (the mirror activity or the TV input session); blocks
+     * until the decoder has let go of the previous one.
+     */
+    fun setSurface(surface: Surface, owner: Any) {
+        synchronized(this) { surfaceOwner = owner }
+        postSurface(surface)
+    }
+
+    /** Clears the surface if [owner] still holds it (a newer owner keeps its surface). */
+    fun clearSurface(owner: Any) {
+        synchronized(this) {
+            if (surfaceOwner !== owner) return
+            surfaceOwner = null
+        }
+        postSurface(null)
+    }
+
+    private fun postSurface(surface: Surface?) {
         ensureStarted()
         val done = CountDownLatch(1)
         videoQueue.add(Item.SetSurface(surface, done))
         done.await(1, TimeUnit.SECONDS)
     }
+
+    /** Playback volume 0..1 (TV input stream volume). */
+    @Volatile var volume = 1f
+        set(value) {
+            field = value.coerceIn(0f, 1f)
+            try {
+                track?.setVolume(field)
+            } catch (e: Exception) {
+                // released concurrently
+            }
+        }
 
     /** Drops all state (new or ended phone session). */
     fun reset() {
@@ -246,7 +276,7 @@ class MirrorDecoder(private val onVideoSize: (width: Int, height: Int) -> Unit) 
     // ------------------------------------------------------------------ audio
 
     private var audio: MediaCodec? = null
-    private var track: AudioTrack? = null
+    @Volatile private var track: AudioTrack? = null
 
     private fun audioLoop() {
         val info = MediaCodec.BufferInfo()
@@ -332,6 +362,7 @@ class MirrorDecoder(private val onVideoSize: (width: Int, height: Int) -> Unit) 
             AudioFormat.Builder().setSampleRate(rate).setChannelMask(mask).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build(),
             bytes, AudioTrack.MODE_STREAM, AudioManager.AUDIO_SESSION_ID_GENERATE,
         )
+        t.setVolume(volume)
         t.play()
         track = t
     }

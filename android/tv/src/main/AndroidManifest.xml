@@ -13,6 +13,9 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!-- The "Vcast" TV input registers its channel in the system TvProvider. -->
+    <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA" />
+    <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA" />
     <!-- Optional: lets a cast open the player while another app is in front (Android 10+). -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
@@ -24,6 +27,9 @@
         android:required="false" />
     <uses-feature
         android:name="android.hardware.wifi"
+        android:required="false" />
+    <uses-feature
+        android:name="android.software.live_tv"
         android:required="false" />
 
     <application
@@ -67,6 +73,28 @@
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
 
+        <!-- "Vcast" in the TV's input list / Live Channels (TV Input Framework). Unused on
+             devices without TIF (e.g. Fire TV); the app works the same there. -->
+        <service
+            android:name=".tif.VcastTvInputService"
+            android:banner="@drawable/banner"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/input_label"
+            android:permission="android.permission.BIND_TV_INPUT">
+            <intent-filter>
+                <action android:name="android.media.tv.TvInputService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.media.tv.input"
+                android:resource="@xml/tv_input" />
+        </service>
+
+        <activity
+            android:name=".tif.TifSetupActivity"
+            android:exported="true"
+            android:theme="@style/Theme.VcastTV" />
+
         <receiver
             android:name=".BootReceiver"
             android:exported="true">
@@ -74,6 +102,7 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.media.tv.action.INITIALIZE_PROGRAMS" />
             </intent-filter>
         </receiver>
     </application>
