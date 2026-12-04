@@ -11,7 +11,7 @@ permissions:
   contents: read
 jobs:
   android:
-    name: Build Vcast APK 🤖
+    name: Build Vcast APKs 🤖
     runs-on: ubuntu-24.04
     outputs:
       artifactName: vcast-android
@@ -43,8 +43,8 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.VCAST_KEYSTORE_BASE64 }}
         run: |
           : Optional release keystore 🔑
-          # Without the secret the APK is signed with the committed debug keystore
-          # (android/app/debug.keystore), which is fine for sideloading.
+          # Without the secret both APKs (phone app and Vcast TV) are signed with the committed
+          # debug keystore (android/app/debug.keystore), which is fine for sideloading.
           if [[ -n "${KEYSTORE_BASE64}" ]]; then
             echo "${KEYSTORE_BASE64}" | base64 -d > "${RUNNER_TEMP}/release.jks"
             echo "VCAST_KEYSTORE_FILE=${RUNNER_TEMP}/release.jks" >> "${GITHUB_ENV}"
@@ -66,22 +66,28 @@ jobs:
         continue-on-error: true
         run: ./gradlew --no-daemon lintDebug
 
-      - name: Collect APK 📦
+      # Both APKs go into the one `vcast-android` artifact: platform builds bundle it into
+      # data/android (OBS serves the phone app at /android and Vcast TV at /tv), and the
+      # release jobs attach every vcast-android*/*.apk to the GitHub release.
+      - name: Collect APKs 📦
         run: |
-          : Collect APK 📦
-          apk=app/build/outputs/apk/release/app-release.apk
-          test -f "${apk}"
+          : Collect APKs 📦
           mkdir -p "${RUNNER_TEMP}/apk"
-          cp "${apk}" "${RUNNER_TEMP}/apk/vcast-android.apk"
+          cp app/build/outputs/apk/release/app-release.apk "${RUNNER_TEMP}/apk/vcast-android.apk"
+          cp tv/build/outputs/apk/release/tv-release.apk "${RUNNER_TEMP}/apk/vcast-tv.apk"
           apksigner="$(ls -d "${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"/build-tools/*/apksigner | sort -V | tail -1)"
-          "${apksigner}" verify --print-certs "${RUNNER_TEMP}/apk/vcast-android.apk"
+          for apk in vcast-android.apk vcast-tv.apk; do
+            "${apksigner}" verify --print-certs "${RUNNER_TEMP}/apk/${apk}"
+          done
           ls -l "${RUNNER_TEMP}/apk"
 
-      - name: Upload APK 📡
+      - name: Upload APKs 📡
         uses: actions/upload-artifact@v4.6.2
         with:
           name: vcast-android
-          path: ${{ runner.temp }}/apk/vcast-android.apk
+          path: |
+            ${{ runner.temp }}/apk/vcast-android.apk
+            ${{ runner.temp }}/apk/vcast-tv.apk
           if-no-files-found: error
 
       - name: Upload reports 📋
@@ -92,4 +98,6 @@ jobs:
           path: |
             android/app/build/reports
             android/app/build/test-results
+            android/tv/build/reports
+            android/tv/build/test-results
           if-no-files-found: ignore

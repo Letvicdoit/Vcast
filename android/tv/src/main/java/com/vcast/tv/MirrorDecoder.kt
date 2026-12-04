@@ -184,7 +184,7 @@ class MirrorDecoder(private val onVideoSize: (width: Int, height: Int) -> Unit) 
             }
         }
         format.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 4 * 1024 * 1024)
-        if (Build.VERSION.SDK_INT >= 23) format.setInteger(MediaFormat.KEY_PRIORITY, 0)
+        format.setInteger(MediaFormat.KEY_PRIORITY, 0)
         if (Build.VERSION.SDK_INT >= 30) format.setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
         size?.let { reportSize(it.width, it.height) }
         val codec = MediaCodec.createDecoderByType(mime)

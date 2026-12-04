@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Vcast TV</string>
     <string name="title">Vcast TV</string>
+    <string name="credit">Vcast TV · developed by Victor Abah</string>
     <string name="receiver_name_label">This TV is called</string>
     <string name="ip_address">IP address: %1$s</string>
     <string name="ip_unknown">IP address: not connected to a network</string>
