@@ -40,6 +40,8 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QListWidgetItem>
+#include <QStringList>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QTimer>
@@ -113,6 +115,8 @@ VcastDock::VcastDock(QWidget *parent) : QWidget(parent)
 	layout->addWidget(intro);
 
 	deviceList_ = new QListWidget(this);
+	/* Ctrl/Shift-click to cast to several TVs at once. */
+	deviceList_->setSelectionMode(QAbstractItemView::ExtendedSelection);
 	deviceList_->setMinimumHeight(90);
 	layout->addWidget(deviceList_, 1);
 
@@ -245,7 +249,8 @@ void VcastDock::setDevices(const std::vector<DlnaDevice> &devices)
 		if (!detail.isEmpty() && !label.contains(detail))
 			label += QString(" (%1)").arg(detail);
 		label += QString(" - %1").arg(QString::fromStdString(d.ip));
-		deviceList_->addItem(label);
+		auto *item = new QListWidgetItem(label, deviceList_);
+		item->setData(Qt::UserRole, label);
 		if (d.udn == selected_udn || (select < 0 && d.location == last))
 			select = (int)i;
 	}
@@ -329,15 +334,25 @@ void VcastDock::addByAddress()
 
 void VcastDock::castToSelected()
 {
-	const DlnaDevice *selected = selectedDevice();
-	if (!selected) {
+	std::vector<DlnaDevice> selected;
+	for (QListWidgetItem *item : deviceList_->selectedItems()) {
+		int row = deviceList_->row(item);
+		if (row >= 0 && row < (int)devices_.size())
+			selected.push_back(devices_[(size_t)row]);
+	}
+	if (selected.empty()) {
 		setStatus(T("Vcast.Status.SelectDevice"), true);
 		return;
 	}
-	castToDevice(*selected, false);
+	castToDevices(selected, false);
 }
 
 void VcastDock::castToDevice(const DlnaDevice &device, bool from_menu)
+{
+	castToDevices({device}, from_menu);
+}
+
+void VcastDock::castToDevices(const std::vector<DlnaDevice> &devices, bool from_menu)
 {
 	auto &manager = CastManager::instance();
 
@@ -349,25 +364,52 @@ void VcastDock::castToDevice(const DlnaDevice &device, bool from_menu)
 		return;
 	}
 
-	manager.settings().last_device_location = device.location;
+	manager.settings().last_device_location = devices.back().location;
 	manager.settings().save();
 
-	setStatus(QString(T("Vcast.Status.Connecting")).arg(QString::fromStdString(device.name)));
-	auto result = std::make_shared<std::string>();
-	auto ok = std::make_shared<bool>(false);
-	runAsync([device, result, ok]() { *ok = CastManager::instance().cast_to(device, result.get()); },
-		 [this, device, result, ok, from_menu]() {
-			 if (*ok) {
-				 setStatus(QString(T("Vcast.Status.Casting")).arg(QString::fromStdString(device.name)));
-				 return;
-			 }
-			 QString message =
-				 QString(T("Vcast.Status.CastFailed"))
-					 .arg(QString::fromStdString(device.name), QString::fromStdString(*result));
-			 setStatus(message, true);
-			 /* The dock may be hidden, so say it where the user clicked. */
-			 if (from_menu)
-				 QMessageBox::warning(window(), T("Vcast.DockTitle"), message);
+	QStringList names;
+	for (const auto &d : devices)
+		names << QString::fromStdString(d.name);
+	setStatus(QString(T("Vcast.Status.Connecting")).arg(names.join(", ")));
+
+	/* Each TV is told in turn; the ones already casting keep playing. */
+	auto failures = std::make_shared<QStringList>();
+	runAsync(
+		[devices, failures]() {
+			for (const auto &device : devices) {
+				std::string result;
+				if (!CastManager::instance().cast_to(device, &result))
+					*failures << QString(T("Vcast.Status.CastFailed"))
+							     .arg(QString::fromStdString(device.name),
+								  QString::fromStdString(result));
+			}
+		},
+		[this, failures, from_menu]() {
+			auto casting = CastManager::instance().casting_devices();
+			if (failures->isEmpty()) {
+				QStringList names;
+				for (const auto &d : casting)
+					names << QString::fromStdString(d.name);
+				setStatus(QString(T("Vcast.Status.Casting")).arg(names.join(", ")));
+				return;
+			}
+			QString message = failures->join("\n");
+			setStatus(message, true);
+			/* The dock may be hidden, so say it where the user clicked. */
+			if (from_menu)
+				QMessageBox::warning(window(), T("Vcast.DockTitle"), message);
+		});
+}
+
+void VcastDock::stopDevice(const DlnaDevice &device)
+{
+	runAsync([device]() { CastManager::instance().stop_cast(device); },
+		 [this]() {
+			 auto &manager = CastManager::instance();
+			 /* Keep the stream up for the other TVs and for links opened in VLC. */
+			 if (!manager.casting() && manager.client_count() == 0)
+				 manager.stop_sharing();
+			 setStatus(T("Vcast.Status.Stopped"));
 		 });
 }
 
@@ -476,8 +518,23 @@ void VcastDock::addCastMenu()
 		if (menu->property("vcastCastMenu").toBool())
 			return;
 		menu->setProperty("vcastCastMenu", true);
-		menu->addSeparator();
-		fillCastMenu(menu->addMenu(T("Vcast.Menu.CastProgram")));
+		auto *cast = new QMenu(T("Vcast.Menu.CastProgram"), menu);
+		fillCastMenu(cast);
+		/* Right under OBS's projector entries (the screens connected to this computer),
+		 * which end at the menu's first separator. */
+		QAction *before = nullptr;
+		for (QAction *action : menu->actions()) {
+			if (action->isSeparator()) {
+				before = action;
+				break;
+			}
+		}
+		if (before) {
+			menu->insertMenu(before, cast);
+		} else {
+			menu->addSeparator();
+			menu->addMenu(cast);
+		}
 		return;
 	}
 	/* OBS showed no menu here: show ours on its own. */
@@ -489,8 +546,7 @@ void VcastDock::addCastMenu()
 void VcastDock::fillCastMenu(QMenu *menu)
 {
 	auto &manager = CastManager::instance();
-	DlnaDevice current;
-	bool casting = manager.casting(&current);
+	bool casting = manager.casting();
 
 	if (busy_ && devices_.empty()) {
 		menu->addAction(T("Vcast.Status.Searching"))->setEnabled(false);
@@ -500,9 +556,16 @@ void VcastDock::fillCastMenu(QMenu *menu)
 	for (const DlnaDevice &device : devices_) {
 		QAction *action = menu->addAction(QString::fromStdString(device.name));
 		action->setCheckable(true);
-		action->setChecked(casting && current.location == device.location);
+		/* Ticked TVs are casting: click one to stop it, click others to add them. */
+		bool on = manager.casting_to(device);
+		action->setChecked(on);
 		action->setEnabled(!busy_);
-		connect(action, &QAction::triggered, this, [this, device]() { castToDevice(device, true); });
+		connect(action, &QAction::triggered, this, [this, device, on]() {
+			if (on)
+				stopDevice(device);
+			else
+				castToDevice(device, true);
+		});
 	}
 
 	menu->addSeparator();
@@ -521,7 +584,7 @@ void VcastDock::fillCastMenu(QMenu *menu)
 		connect(copyAction, &QAction::triggered, this, [url]() { QApplication::clipboard()->setText(url); });
 	}
 
-	QAction *stopAction = menu->addAction(T("Vcast.Stop"));
+	QAction *stopAction = menu->addAction(T("Vcast.Menu.StopAll"));
 	stopAction->setEnabled(!busy_ && (casting || manager.sharing()));
 	connect(stopAction, &QAction::triggered, this, &VcastDock::stopAll);
 
@@ -599,7 +662,17 @@ void VcastDock::refreshState()
 		urlEdit_->setText(url);
 	copyButton_->setEnabled(sharing);
 
-	castButton_->setEnabled(!busy && selectedDevice() != nullptr);
+	/* Mark the TVs that are casting. */
+	for (int i = 0; i < deviceList_->count() && i < (int)devices_.size(); i++) {
+		QListWidgetItem *item = deviceList_->item(i);
+		QString text = item->data(Qt::UserRole).toString();
+		if (manager.casting_to(devices_[(size_t)i]))
+			text = QString::fromUtf8("\u25B6 ") + text;
+		if (item->text() != text)
+			item->setText(text);
+	}
+
+	castButton_->setEnabled(!busy && !deviceList_->selectedItems().isEmpty());
 	stopButton_->setEnabled(!busy && (sharing || manager.casting()));
 	linkButton_->setEnabled(!busy);
 	linkButton_->setText(sharing ? T("Vcast.StopLink") : T("Vcast.StartLink"));

@@ -47,6 +47,8 @@ private slots:
 	void search();
 	void castToSelected();
 	void castToDevice(const vcast::DlnaDevice &device, bool from_menu);
+	void castToDevices(const std::vector<vcast::DlnaDevice> &devices, bool from_menu);
+	void stopDevice(const vcast::DlnaDevice &device);
 	void stopAll();
 	void toggleLink();
 	void addByAddress();

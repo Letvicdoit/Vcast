@@ -25,12 +25,13 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 
 #include <mutex>
 #include <string>
+#include <vector>
 
 namespace vcast {
 
 /*
- * Owns the Vcast output and its encoders, and remembers which TV we are
- * casting to. start/stop sharing must be called from the UI thread; the
+ * Owns the Vcast output and its encoders, and remembers which TVs we are
+ * casting to (any number at once: each TV pulls its own copy of the stream). start/stop sharing must be called from the UI thread; the
  * cast_to/stop_cast calls block on the network and belong on a worker thread.
  */
 class CastManager {
@@ -49,11 +50,16 @@ public:
 	/* URL that a device at device_ip should use (picks the right local interface). */
 	std::string stream_url(const std::string &device_ip = std::string()) const;
 
-	/* Blocking: tells the TV to play our stream. Sharing must already be running. */
+	/* Blocking: tells the TV to play our stream, adding it to the TVs already
+	 * casting. Sharing must already be running. */
 	bool cast_to(const DlnaDevice &device, std::string *error);
-	/* Blocking: tells the current TV (if any) to stop. */
+	/* Blocking: tells every TV we cast to to stop. */
 	void stop_cast();
-	bool casting(DlnaDevice *device = nullptr) const;
+	/* Blocking: tells one TV to stop; the others keep playing. */
+	void stop_cast(const DlnaDevice &device);
+	bool casting() const;
+	bool casting_to(const DlnaDevice &device) const;
+	std::vector<DlnaDevice> casting_devices() const;
 
 	/* Stops everything and frees OBS objects. Call before OBS shuts down. */
 	void shutdown();
@@ -68,8 +74,7 @@ private:
 	obs_encoder_t *audio_encoder_ = nullptr;
 
 	mutable std::mutex device_mutex_;
-	DlnaDevice device_;
-	bool casting_ = false;
+	std::vector<DlnaDevice> devices_;
 };
 
 } // namespace vcast

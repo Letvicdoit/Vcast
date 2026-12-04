@@ -24,6 +24,7 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 #include <obs-module.h>
 #include <plugin-support.h>
 
+#include <algorithm>
 #include <cmath>
 
 namespace vcast {
@@ -187,6 +188,17 @@ std::string CastManager::stream_url(const std::string &device_ip) const
 	return "http://" + ip + ":" + std::to_string(p) + kStreamPath;
 }
 
+namespace {
+
+bool same_device(const DlnaDevice &a, const DlnaDevice &b)
+{
+	if (!a.udn.empty() && !b.udn.empty())
+		return a.udn == b.udn;
+	return a.location == b.location;
+}
+
+} // namespace
+
 bool CastManager::cast_to(const DlnaDevice &device, std::string *error)
 {
 	std::string url = stream_url(device.ip);
@@ -196,40 +208,68 @@ bool CastManager::cast_to(const DlnaDevice &device, std::string *error)
 		return false;
 	}
 
-	DlnaDevice previous;
-	if (casting(&previous) && previous.udn != device.udn)
-		dlna_stop(previous, nullptr);
-
 	if (!dlna_play(device, url, settings_.title, error))
 		return false;
 
 	std::lock_guard<std::mutex> lock(device_mutex_);
-	device_ = device;
-	casting_ = true;
+	for (auto &d : devices_) {
+		if (same_device(d, device)) {
+			d = device;
+			return true;
+		}
+	}
+	devices_.push_back(device);
 	return true;
 }
 
 void CastManager::stop_cast()
 {
-	DlnaDevice device;
+	std::vector<DlnaDevice> devices;
 	{
 		std::lock_guard<std::mutex> lock(device_mutex_);
-		if (!casting_)
+		devices.swap(devices_);
+	}
+	for (const auto &device : devices) {
+		std::string error;
+		if (!dlna_stop(device, &error))
+			obs_log(LOG_WARNING, "Could not stop '%s': %s", device.name.c_str(), error.c_str());
+	}
+}
+
+void CastManager::stop_cast(const DlnaDevice &device)
+{
+	{
+		std::lock_guard<std::mutex> lock(device_mutex_);
+		auto it = std::find_if(devices_.begin(), devices_.end(),
+				       [&](const DlnaDevice &d) { return same_device(d, device); });
+		if (it == devices_.end())
 			return;
-		device = device_;
-		casting_ = false;
+		devices_.erase(it);
 	}
 	std::string error;
 	if (!dlna_stop(device, &error))
 		obs_log(LOG_WARNING, "Could not stop '%s': %s", device.name.c_str(), error.c_str());
 }
 
-bool CastManager::casting(DlnaDevice *device) const
+bool CastManager::casting() const
 {
 	std::lock_guard<std::mutex> lock(device_mutex_);
-	if (casting_ && device)
-		*device = device_;
-	return casting_;
+	return !devices_.empty();
+}
+
+bool CastManager::casting_to(const DlnaDevice &device) const
+{
+	std::lock_guard<std::mutex> lock(device_mutex_);
+	for (const auto &d : devices_)
+		if (same_device(d, device))
+			return true;
+	return false;
+}
+
+std::vector<DlnaDevice> CastManager::casting_devices() const
+{
+	std::lock_guard<std::mutex> lock(device_mutex_);
+	return devices_;
 }
 
 void CastManager::shutdown()

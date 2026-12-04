@@ -8,6 +8,7 @@ just like a real TV would fetch it.
 Usage: fake_renderer.py <output.ts> <log.txt>
 """
 import html
+import os
 import http.server
 import re
 import socket
@@ -16,7 +17,11 @@ import subprocess
 import sys
 import threading
 
-HTTP_PORT = 49152
+# FAKE_TV_INDEX=2 runs a second, independent TV (for casting to several TVs at once).
+TV_INDEX = int(os.environ.get("FAKE_TV_INDEX", "1"))
+HTTP_PORT = 49151 + TV_INDEX
+TV_NAME = "Vcast Fake TV" + ("" if TV_INDEX == 1 else " %d" % TV_INDEX)
+TV_UUID = "11111111-2222-3333-4444-%012d" % (555555555554 + TV_INDEX)
 OUT, LOG = sys.argv[1], sys.argv[2]
 log_lock = threading.Lock()
 player = None
@@ -34,10 +39,10 @@ DESCRIPTION = """<?xml version="1.0"?>
   <specVersion><major>1</major><minor>0</minor></specVersion>
   <device>
     <deviceType>urn:schemas-upnp-org:device:MediaRenderer:1</deviceType>
-    <friendlyName>Vcast Fake TV</friendlyName>
+    <friendlyName>%(name)s</friendlyName>
     <manufacturer>Test &amp; Co</manufacturer>
     <modelName>FakeTV 9000</modelName>
-    <UDN>uuid:11111111-2222-3333-4444-555555555555</UDN>
+    <UDN>uuid:%(uuid)s</UDN>
     <serviceList>
       <service>
         <serviceType>urn:schemas-upnp-org:service:RenderingControl:1</serviceType>
@@ -61,7 +66,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/desc.xml":
-            body = DESCRIPTION.encode()
+            body = (DESCRIPTION % {"name": TV_NAME, "uuid": TV_UUID}).encode()
             self.send_response(200)
             self.send_header("Content-Type", 'text/xml; charset="utf-8"')
             # Exercise the chunked decoder of the plugin's HTTP client.
@@ -130,8 +135,8 @@ def ssdp():
         log("M-SEARCH from %s st=%s" % (addr[0], st))
         resp = ("HTTP/1.1 200 OK\r\nCACHE-CONTROL: max-age=1800\r\nEXT:\r\n"
                 "LOCATION: http://127.0.0.1:%d/desc.xml\r\nSERVER: Fake/1.0 UPnP/1.0\r\n"
-                "ST: %s\r\nUSN: uuid:11111111-2222-3333-4444-555555555555::%s\r\n\r\n"
-                % (HTTP_PORT, st, st))
+                "ST: %s\r\nUSN: uuid:%s::%s\r\n\r\n"
+                % (HTTP_PORT, st, TV_UUID, st))
         sock.sendto(resp.encode(), addr)
 
 
