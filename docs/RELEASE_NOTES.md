@@ -1,3 +1,10 @@
+## What's new in 1.3.0
+
+- **Cast the Program to several TVs at once.** Right-click the OBS preview: **Cast Program to** now sits right under the projector entries. Pick a TV, right-click again to add a 2nd or 3rd TV; click a ticked TV to stop just that one, or **Stop all casting**.
+- **Vcast TV for Android TV, Google TV and Fire TV** (`vcast-tv.apk`, Android 7.1+). Install it on the TV, open it, and OBS can cast to it; the Vcast phone app and DLNA casting apps can cast to it too. Use it on several TVs at once.
+- **Works without internet.** Put OBS, phones and TVs on one phone hotspot or offline router. The Android app stays on Wi-Fi even when it has no internet, and OBS hands out the apps itself (phones: `https://<PC-IP>:8443/android`, TVs in Downloader: `<PC-IP>:8443/tv`).
+- Credit: Vcast is developed by Victor Abah.
+
 ## Download
 
 | Your computer | File |
