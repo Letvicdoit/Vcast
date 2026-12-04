@@ -519,7 +519,7 @@ footer { padding: 60px 0 40px; }
       <div class="center">
         <span class="eyebrow">Guide</span>
         <h2>Set It Up In Minutes</h2>
-        <p class="sub">Your phone or laptop must be on the <b>same Wi‑Fi network</b> as the computer running OBS.</p>
+        <p class="sub">Your phone or laptop must be on the <b>same Wi‑Fi network</b> as the computer running OBS. No internet needed: a phone hotspot or offline router works.</p>
       </div>
       <div class="steps">
         <div class="step"><div class="n">1</div><div class="body">
@@ -593,7 +593,7 @@ footer { padding: 60px 0 40px; }
           <p class="note">A TV that isn't listed: choose <b>Add by IP…</b> and type the address shown on the TV (the Vcast TV app shows it on screen).</p></div>
           <div class="panel-t" data-group="tv" data-panel="atv" hidden><ol>
             <li>On the TV, install the free <b>Downloader</b> app (by AFTVnews) from the Google Play Store or Amazon Appstore.</li>
-            <li>Open Downloader and type <code>abahvictor360-sketch.github.io/Vcast/tv</code>. It downloads <b>vcast-tv.apk</b>.</li>
+            <li>Open Downloader and type <code>abahvictor360-sketch.github.io/Vcast/tv</code>. It downloads <b>vcast-tv.apk</b>. No internet? Type the address from OBS's Vcast dock instead, e.g. <code>192.168.43.20:8443/tv</code>.</li>
             <li>When asked, allow Downloader to <b>install unknown apps</b> (Settings → Apps → Security &amp; restrictions → Unknown sources, or Settings → My Fire TV → Developer options on Fire TV), then tap <b>Install</b> and <b>Open</b>.</li>
             <li>Vcast TV shows <i>Ready</i> with the TV's name. Keep it open, or leave it running in the background, and cast to it from OBS. Do the same on every TV you want to use.</li>
           </ol>
@@ -653,6 +653,12 @@ footer { padding: 60px 0 40px; }
           <p>Move closer to the router or use 5 GHz Wi‑Fi. Choose <b>720p</b> in the Android app or on the laptop cast page. A short delay (well under a second) is normal over Wi‑Fi.</p></details>
         <details><summary>OBS says the plugin failed to load</summary>
           <p>Update OBS to 32.2 or newer (Help → About). Then check Help → Log Files → View Current Log for lines starting with <code>[vcast]</code>.</p></details>
+        <details><summary>Does it work without internet, on a hotspot?</summary><ul>
+          <li>Yes. Vcast never uses the internet: put the OBS computer, phones and TVs on the same phone hotspot or offline router and cast as usual.</li>
+          <li>When a phone says <i>"No internet access"</i>, choose <b>Stay connected</b>. The Vcast app keeps using the Wi‑Fi even with mobile data on.</li>
+          <li>OBS hands out the apps itself: phones open <code>https://&lt;PC-IP&gt;:8443/android</code>, TVs open <code>&lt;PC-IP&gt;:8443/tv</code> in Downloader.</li>
+          <li>An iPhone may not AirPlay to a computer on its own hotspot; use another phone's hotspot or a router. Hotspots suit one or two TVs; use a router for more.</li>
+        </ul></details>
         <details><summary>Is it free? Is it safe?</summary>
           <p>Yes. Vcast is free, open source software. Everything stays on your local network.</p></details>
       </div>

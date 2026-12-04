@@ -250,7 +250,9 @@ Put it on as many TVs as you like and cast to all of them at once.
      Developer options, open Settings → My Fire TV → About and click the
      device name 7 times.
 3. Open Downloader, type `abahvictor360-sketch.github.io/Vcast/tv` and press
-   **Go**. It downloads `vcast-tv.apk`.
+   **Go**. It downloads `vcast-tv.apk`. **No internet?** Type the address
+   shown in OBS's Vcast dock instead, e.g. `192.168.43.20:8443/tv`: OBS
+   hands out the app itself.
 4. Press **Install**, then **Open**.
 
 **Other ways to install:** copy `vcast-tv.apk` from the
@@ -263,6 +265,40 @@ address. In OBS, right-click the preview → **Cast Program to** → pick the TV
 If the TV isn't listed, choose **Add by IP...** and type the address shown on
 the TV. Do the same on every TV, then add them one by one from the right-click
 menu to play the Program on all of them at once.
+
+## 6. No internet? Use a hotspot or an offline router
+
+Vcast never needs the internet. Casting goes straight between devices on the
+same Wi‑Fi, so it works on a phone hotspot with mobile data off, a router
+that isn't connected to the internet, or a travel router you bring to a venue.
+
+1. Connect the OBS computer, the phones and the TVs to the same hotspot or
+   router.
+2. When a phone or TV says *"This network has no internet access"*, choose
+   **Stay connected** / **Keep Wi‑Fi**.
+3. Cast as usual: AirPlay, the Vcast Android app, the laptop cast page, Win + K
+   and casting to TVs all work offline.
+
+**Installing without internet:** download the plugin installer before you go.
+OBS then hands out the apps itself:
+
+- **Android phone:** open `https://<OBS-PC-IP>:8443/android` on the phone (the
+  address is in the Vcast dock).
+- **Android TV:** in the Downloader app, open `<OBS-PC-IP>:8443/tv`, e.g.
+  `192.168.43.20:8443/tv`. (Install Downloader while you still have internet,
+  or copy `vcast-tv.apk` to the TV with a USB stick.)
+
+**Good to know:**
+
+- The Vcast Android app keeps using the Wi‑Fi even when it has no internet and
+  mobile data is on, so it still finds OBS.
+- If the phone you cast from is the hotspot itself, the Vcast app still works.
+  An iPhone may not AirPlay to a computer on its own Personal Hotspot; use
+  another phone's hotspot or a router.
+- Phone hotspots have limited bandwidth: one or two TVs and one phone cast is
+  fine. For more TVs, use a router (5 GHz) or plug the OBS computer in by cable.
+- Windows shows "No internet" for such networks. That's fine: the Vcast
+  installer already allows OBS through the firewall on every network type.
 
 ## Troubleshooting
 

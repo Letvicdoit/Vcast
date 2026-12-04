@@ -51,6 +51,12 @@ can give you a link that opens in VLC.
 
 ➡️ **Installing and using it: [docs/INSTALL.md](docs/INSTALL.md)**
 
+**No internet needed**: everything stays on the local network, so Vcast works
+on a phone hotspot or a router with no internet. OBS also hands out the phone
+and TV apps itself (`https://<pc>:8443/android`, and `<pc>:8443/tv` over plain
+HTTP for the TV's Downloader app). See
+[docs/INSTALL.md](docs/INSTALL.md#6-no-internet-use-a-hotspot-or-an-offline-router).
+
 ## How sending to a TV works
 
 ```
