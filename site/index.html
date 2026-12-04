@@ -584,6 +584,7 @@ footer { padding: 60px 0 40px; }
           <div class="tabs" role="tablist" data-group="tv">
             <button class="tab" role="tab" data-tab="cast">Cast to TVs</button>
             <button class="tab" role="tab" data-tab="atv">Install on Android TV</button>
+            <button class="tab" role="tab" data-tab="web">VIDAA / TV browser</button>
           </div>
           <div class="panel-t" data-group="tv" data-panel="cast"><ol>
             <li>Turn the TV on. Smart TVs (Samsung, LG, Sony, Hisense, TCL…) work as they are; on an Android TV, open the <b>Vcast TV</b> app.</li>
@@ -599,6 +600,13 @@ footer { padding: 60px 0 40px; }
             <li>Press the remote's <b>Input / Source</b> button and choose <b>Vcast</b> (or open the Vcast TV app; on streaming boxes use Live Channels). It shows <i>Ready</i> with the TV's name. Keep it open, or leave it running in the background, and cast to it from OBS. Do the same on every TV you want to use.</li>
           </ol>
           <p class="note">No Downloader? Copy <b>vcast-tv.apk</b> to a USB stick and open it with a file manager on the TV, or use <code>adb install vcast-tv.apk</code>.</p></div>
+          <div class="panel-t" data-group="tv" data-panel="web" hidden><ol>
+            <li>For TVs OBS can't find, like <b>VIDAA</b> TVs (Hisense, Polystar…) with no content-sharing setting and no apps.</li>
+            <li>In OBS, right-click the preview → <b>Cast Program to</b> → <b>Start link</b>. The menu then shows <b>TV web browser: http://192.168.x.x:8090/tv</b>.</li>
+            <li>On the TV, open the <b>Browser</b> app and type that address, e.g. <code>http://192.168.43.20:8090/tv</code>.</li>
+            <li>Press <b>OK</b> at <b>Start (with sound)</b>. The picture fills the screen; <b>OK</b> switches sound on/off, <b>left / right</b> switches fill / keep shape.</li>
+          </ol>
+          <p class="note">Same Wi-Fi or hotspot as the PC; no internet needed. About 0.5 s delay. Too-old TV browsers can't play live video: use HDMI or an Android TV stick with Vcast TV.</p></div>
         </div></div>
       </div>
     </div>

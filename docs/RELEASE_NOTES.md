@@ -1,3 +1,7 @@
+## What's new in 1.3.4
+
+- **Play OBS in a TV's web browser.** For TVs that OBS can't find or cast to, such as VIDAA TVs (Hisense, Polystar and others) with no DLNA / "content sharing" setting. Right-click the preview → **Cast Program to** → **Start link**, then open the address shown (`http://<PC-IP>:8090/tv`) in the TV's Browser app and press OK. The picture fills the screen, with about 0.5 s of delay. On the remote, OK switches sound on or off and left / right switches between fill and keep shape. It works with no internet too, and on any computer or phone browser.
+
 ## What's new in 1.3.3
 
 - **Lower delay to TVs.** OBS → decoded picture now takes about **0.2 s** (was 0.3 s), measured with `tests/measure_latency.py`. Players can show each frame as soon as it arrives, and a TV on weak Wi-Fi can no longer fall more than ~2 s behind.

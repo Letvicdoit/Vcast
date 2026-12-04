@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vcast</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #fff; overflow: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  video { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #000;
+    object-fit: fill; }
+  video.fit { object-fit: contain; }
+  #panel { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center;
+    background: rgba(0, 0, 0, .72); padding: 28px 36px; border-radius: 16px; max-width: 80vw; }
+  #panel h1 { margin: 0 0 8px; font-size: 34px; }
+  #panel p { margin: 6px 0; font-size: 20px; color: #ccc; }
+  #panel button { margin-top: 18px; font-size: 22px; padding: 12px 28px; border-radius: 999px; border: 0;
+    background: #fff; color: #000; font-weight: 700; }
+  #panel button:focus { outline: 4px solid #4ade80; }
+  #panel small { display: block; margin-top: 14px; color: #888; font-size: 14px; }
+  #toast { position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.7);
+    padding: 10px 18px; border-radius: 999px; font-size: 18px; display: none; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<video id="video" muted autoplay playsinline></video>
+<div id="panel">
+  <h1>Vcast</h1>
+  <p id="status">Connecting to OBS…</p>
+  <button id="start" type="button">Start (with sound)</button>
+  <small>Vcast · developed by Victor Abah</small>
+</div>
+<div id="toast"></div>
+<script src="/mpegts.js"></script>
+<script>
+/*
+ * Plays OBS's live Vcast stream (MPEG-TS over HTTP) in a TV's web browser, for TVs that
+ * can't be cast to (no DLNA). mpegts.js turns the stream into something the browser's
+ * video player understands (Media Source Extensions), keeping the delay short.
+ * Written in plain ES5 for older TV browsers. Remote: OK = start / sound,
+ * left / right = fill screen or keep shape, Back leaves.
+ */
+(function () {
+  var video = document.getElementById('video');
+  var panel = document.getElementById('panel');
+  var statusEl = document.getElementById('status');
+  var startBtn = document.getElementById('start');
+  var toast = document.getElementById('toast');
+  var player = null;
+  var retryTimer = null;
+  var started = false;
+  var toastTimer = null;
+
+  function show(text) {
+    statusEl.textContent = text;
+    panel.className = '';
+  }
+
+  function hidePanel() {
+    if (started) panel.className = 'hidden';
+  }
+
+  function note(text) {
+    toast.textContent = text;
+    toast.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.style.display = 'none'; }, 2000);
+  }
+
+  function stopPlayer() {
+    if (player) {
+      try { player.pause(); player.unload(); player.detachMediaElement(); player.destroy(); } catch (e) {}
+      player = null;
+    }
+  }
+
+  function retry(message) {
+    show(message + ' Retrying…');
+    stopPlayer();
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(connect, 2000);
+  }
+
+  function connect() {
+    stopPlayer();
+    var url = '/stream.ts';
+    if (window.mpegts && mpegts.getFeatureList && mpegts.getFeatureList().mseLivePlayback) {
+      player = mpegts.createPlayer({ type: 'mpegts', isLive: true, url: url }, {
+        enableWorker: false,
+        enableStashBuffer: false,      // hand data to the player as soon as it arrives
+        stashInitialSize: 128 * 1024,
+        lazyLoad: false,
+        autoCleanupSourceBuffer: true,
+        liveSync: true,                // play slightly faster when behind ...
+        liveSyncTargetLatency: 0.2,
+        liveSyncMaxLatency: 0.4,
+        liveSyncPlaybackRate: 1.1,
+        liveBufferLatencyChasing: true, // ... and jump ahead when far behind
+        liveBufferLatencyMaxLatency: 1.2,
+        liveBufferLatencyMinRemain: 0.2
+      });
+      player.attachMediaElement(video);
+      player.on(mpegts.Events.ERROR, function () { retry('The stream stopped.'); });
+      player.on(mpegts.Events.LOADING_COMPLETE, function () { retry('OBS stopped casting.'); });
+      player.load();
+      var p = player.play();
+      if (p && p.catch) p.catch(function () {});
+    } else {
+      // No Media Source Extensions: some TV browsers play MPEG-TS themselves.
+      video.src = url;
+      var q = video.play();
+      if (q && q.catch) q.catch(function () {});
+    }
+    show(started ? 'Connecting to OBS…' : 'Press OK to start.');
+  }
+
+  video.addEventListener('playing', function () { hidePanel(); });
+  video.addEventListener('error', function () { if (!player) retry('This browser could not play the stream.'); });
+
+  function start() {
+    started = true;
+    video.muted = false;
+    var el = document.documentElement;
+    var fs = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+    if (fs) { try { fs.call(el); } catch (e) {} }
+    var p = video.play();
+    if (p && p.catch) p.catch(function () {});
+    if (!video.paused) hidePanel();
+    else show('Connecting to OBS…');
+  }
+
+  startBtn.addEventListener('click', start);
+  document.addEventListener('keydown', function (e) {
+    var k = e.keyCode;
+    if (k === 13 && started) { // OK again: sound on / off
+      video.muted = !video.muted;
+      note(video.muted ? 'Sound off' : 'Sound on');
+      e.preventDefault();
+    } else if (k === 37 || k === 39) { // left / right
+      video.className = video.className === 'fit' ? '' : 'fit';
+      note(video.className === 'fit' ? 'Picture: keep shape' : 'Picture: fill screen');
+      e.preventDefault();
+    }
+  });
+
+  startBtn.focus();
+  connect();
+})();
+</script>
+</body>
+</html>

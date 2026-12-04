@@ -89,6 +89,8 @@ private:
 	void reap_workers(bool all);
 
 	std::atomic<bool> running_{false};
+	std::string tv_page_;   // web/tv.html: player page for TV browsers
+	std::string tv_script_; // web/mpegts.js (Apache-2.0)
 	std::atomic<size_t> max_backlog_{2 * 1024 * 1024};
 	uint16_t port_ = 0;
 	vcast_socket_t listen_sock_ = VCAST_INVALID_SOCKET;

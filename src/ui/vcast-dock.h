@@ -56,6 +56,7 @@ private slots:
 	void copyUrl();
 	void addReceiver(const char *id, const char *name_key);
 	void setCanvas1080();
+	QString tvBrowserUrl() const;
 	void refreshState();
 
 protected:
@@ -87,6 +88,7 @@ private:
 	QLabel *canvasLabel_;
 	QPushButton *canvasButton_;
 	QLineEdit *urlEdit_;
+	QLabel *tvBrowserLabel_;
 	QLabel *statusLabel_;
 	QLabel *clientsLabel_;
 	QTimer *timer_;

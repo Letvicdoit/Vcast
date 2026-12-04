@@ -20,6 +20,7 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 
 #include <obs-module.h>
 #include <plugin-support.h>
+#include <util/platform.h>
 
 #include <algorithm>
 #include <cctype>
@@ -111,8 +112,28 @@ HttpStreamServer::~HttpStreamServer()
 	stop();
 }
 
+namespace {
+std::string read_module_text(const char *file)
+{
+	std::string text;
+	char *path = obs_module_file(file);
+	if (path) {
+		char *data = os_quick_read_utf8_file(path);
+		if (data)
+			text = data;
+		bfree(data);
+		bfree(path);
+	}
+	return text;
+}
+} // namespace
+
 bool HttpStreamServer::start(uint16_t port, int attempts, std::string *error)
 {
+	if (tv_page_.empty()) {
+		tv_page_ = read_module_text("web/tv.html");
+		tv_script_ = read_module_text("web/mpegts.js");
+	}
 	if (running_)
 		return true;
 
@@ -337,7 +358,12 @@ void HttpStreamServer::handle_connection(vcast_socket_t sock, std::string peer)
 	} else if (path == "/vcast.m3u" || path == "/vcast.m3u8") {
 		send_simple(sock, "200 OK", "audio/x-mpegurl", "#EXTM3U\n#EXTINF:-1,OBS (Vcast)\n" + stream_url + "\n",
 			    head_only);
-	} else if (path == "/" || path == "/index.html") {
+	} else if ((path == "/" || path == "/tv" || path == "/index.html") && !tv_page_.empty()) {
+		/* Player page for TV web browsers (TVs that can't be cast to, e.g. VIDAA). */
+		send_simple(sock, "200 OK", "text/html; charset=utf-8", tv_page_, head_only);
+	} else if (path == "/mpegts.js" && !tv_script_.empty()) {
+		send_simple(sock, "200 OK", "application/javascript; charset=utf-8", tv_script_, head_only);
+	} else if (path == "/" || path == "/info" || path == "/index.html") {
 		std::string url = html_escape(stream_url);
 		std::string body =
 			"<!doctype html><html><head><meta charset=\"utf-8\">"
@@ -348,7 +374,9 @@ void HttpStreamServer::handle_connection(vcast_socket_t sock, std::string peer)
 			"<p>OBS is casting live on this network.</p>"
 			"<p>Open this address in VLC, Kodi, or your TV's media player app:</p>"
 			"<p><code>" +
-			url + "</code></p><p><a href=\"/vcast.m3u\">Download playlist (.m3u)</a></p></body></html>";
+			url +
+			"</code></p><p><a href=\"/vcast.m3u\">Download playlist (.m3u)</a></p>"
+			"<p>On a TV: open <a href=\"/tv\">the TV player page</a> in the TV's web browser.</p></body></html>";
 		send_simple(sock, "200 OK", "text/html; charset=utf-8", body, head_only);
 	} else {
 		send_simple(sock, "404 Not Found", "text/plain", "Not found\n", head_only);

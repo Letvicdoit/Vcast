@@ -280,6 +280,30 @@ If the TV isn't listed, choose **Add by IP...** and type the address shown on
 the TV. Do the same on every TV, then add them one by one from the right-click
 menu to play the Program on all of them at once.
 
+### TVs that OBS can't find (VIDAA / Hisense, Polystar and others): use the TV's web browser
+
+Some TVs can't be cast to from a computer. VIDAA TVs (Hisense, Polystar, Toshiba
+and others) are like this: they have no "content sharing" or "media renderer"
+setting, and you can't install apps on them. Instead, the TV's own **web
+browser** can play the OBS Program:
+
+1. In OBS, right-click the preview → **Cast Program to** → **Start link**
+   (skip this step if you're already casting to another TV).
+2. The same menu now shows **TV web browser: http://192.168.x.x:8090/tv**.
+   Clicking it copies the address, which is also shown in the Vcast dock.
+3. On the TV, open the **Browser** app (on VIDAA: Home → Apps → Browser) and
+   type that address exactly, starting with `http://` and ending with `:8090/tv`.
+4. Press **OK** on the remote at **Start (with sound)**. The picture fills the
+   screen. On the remote, **OK** turns the sound on or off, and **left / right**
+   switches between *fill screen* and *keep shape*.
+
+The TV and the computer must be on the same Wi-Fi or hotspot; no internet is
+needed. The delay is about half a second, which is a little more than with
+casting. Bookmark the page on the TV to open it next time. If the TV's browser
+says it can't play the video, it's too old for live video in the browser: use
+an HDMI cable, or plug a cheap Android TV / Google TV / Fire TV stick into the
+TV and install Vcast TV on it (above).
+
 ## 6. No internet? Use a hotspot or an offline router
 
 Vcast never needs the internet. Casting goes straight between devices on the

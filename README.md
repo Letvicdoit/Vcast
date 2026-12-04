@@ -79,6 +79,11 @@ HTTP for the TV's Downloader app). See
 3. The TV connects and pulls a live MPEG‑TS stream. Each new viewer starts at
    the next keyframe, which comes every second. A viewer that falls too far
    behind skips ahead instead of slowing the other viewers.
+4. TVs that can't be cast to (for example VIDAA / Hisense / Polystar) open
+   `http://<PC-IP>:8090/tv` in their web browser instead. The page plays the
+   same stream with [mpegts.js](https://github.com/xqq/mpegts.js) (Apache-2.0,
+   bundled in `data/web`) through the browser's Media Source Extensions. It
+   keeps the delay to about 0.5 s.
 
 ## Using it
 

@@ -153,6 +153,12 @@ VcastDock::VcastDock(QWidget *parent) : QWidget(parent)
 	urlRow->addWidget(copyButton_);
 	layout->addLayout(urlRow);
 
+	/* TVs that can't be cast to (no DLNA, e.g. VIDAA) can play the Program in their web browser. */
+	tvBrowserLabel_ = new QLabel(this);
+	tvBrowserLabel_->setWordWrap(true);
+	tvBrowserLabel_->setTextInteractionFlags(Qt::TextSelectableByMouse);
+	layout->addWidget(tvBrowserLabel_);
+
 	auto *bottomRow = new QHBoxLayout();
 	linkButton_ = new QPushButton(T("Vcast.StartLink"), this);
 	settingsButton_ = new QPushButton(T("Vcast.Settings"), this);
@@ -588,6 +594,9 @@ void VcastDock::fillCastMenu(QMenu *menu)
 		QString url = QString::fromStdString(manager.stream_url());
 		QAction *copyAction = menu->addAction(QString(T("Vcast.Menu.CopyLink")).arg(url));
 		connect(copyAction, &QAction::triggered, this, [url]() { QApplication::clipboard()->setText(url); });
+		QString tv = tvBrowserUrl();
+		QAction *tvAction = menu->addAction(QString(T("Vcast.Menu.TvBrowser")).arg(tv));
+		connect(tvAction, &QAction::triggered, this, [tv]() { QApplication::clipboard()->setText(tv); });
 	}
 
 	QAction *stopAction = menu->addAction(T("Vcast.Menu.StopAll"));
@@ -627,6 +636,14 @@ void VcastDock::setCanvas1080()
 	/* The canvas changed size, so every receiver is fitted again. */
 	vcast_receiver_fit_to_screen(nullptr, false);
 	refreshState();
+}
+
+/* "http://192.168.1.20:8090/tv": the player page for a TV's web browser. */
+QString VcastDock::tvBrowserUrl() const
+{
+	QString url = QString::fromStdString(CastManager::instance().stream_url());
+	int slash = url.indexOf('/', 7); // after "http://"
+	return (slash > 0 ? url.left(slash) : url) + "/tv";
 }
 
 void VcastDock::refreshState()
@@ -669,6 +686,10 @@ void VcastDock::refreshState()
 	if (urlEdit_->text() != url)
 		urlEdit_->setText(url);
 	copyButton_->setEnabled(sharing);
+	QString tvText = sharing ? QString(T("Vcast.TvBrowser")).arg(tvBrowserUrl())
+				 : QString(T("Vcast.TvBrowser.Off"));
+	if (tvBrowserLabel_->text() != tvText)
+		tvBrowserLabel_->setText(tvText);
 
 	/* Mark the TVs that are casting. */
 	for (int i = 0; i < deviceList_->count() && i < (int)devices_.size(); i++) {
