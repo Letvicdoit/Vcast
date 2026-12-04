@@ -479,23 +479,28 @@ HttpReply ReceiverHub::handle_http(const HttpRequest &req)
 		reply.body = json;
 		return reply;
 	}
-	if (req.path == "/android" || req.path == "/vcast-android.apk") {
-		char *apk = obs_module_file("android/vcast-android.apk");
+	/* The phone and TV apps ship inside the plugin, so devices can install them
+	 * from OBS without internet (the web server also answers these over plain HTTP). */
+	bool tv = req.path == "/tv" || req.path == "/tv/" || req.path == "/vcast-tv.apk";
+	if (tv || req.path == "/android" || req.path == "/vcast-android.apk") {
+		const char *file_name = tv ? "vcast-tv.apk" : "vcast-android.apk";
+		char *apk = obs_module_file((std::string("android/") + file_name).c_str());
 		if (apk) {
 			std::ifstream f(apk, std::ios::binary);
 			bfree(apk);
 			std::ostringstream ss;
 			ss << f.rdbuf();
 			reply.content_type = "application/vnd.android.package-archive";
-			reply.headers.push_back({"Content-Disposition", "attachment; filename=\"vcast-android.apk\""});
+			reply.headers.push_back(
+				{"Content-Disposition", std::string("attachment; filename=\"") + file_name + "\""});
 			reply.body = ss.str();
 			return reply;
 		}
 		reply.status = 404;
 		reply.content_type = "text/html; charset=utf-8";
-		reply.body =
-			"<!doctype html><meta name=viewport content='width=device-width'><p>The Android app is not "
-			"bundled with this build. Download it from the Vcast releases page.";
+		reply.body = std::string("<!doctype html><meta name=viewport content='width=device-width'><p>") +
+			     (tv ? "The Vcast TV app" : "The Android app") +
+			     " is not bundled with this build. Download it from the Vcast releases page.";
 		return reply;
 	}
 	reply.status = 404;

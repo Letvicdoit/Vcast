@@ -25,6 +25,7 @@ import android.view.Display
 import com.vcast.sender.media.AudioEncoder
 import com.vcast.sender.media.VideoEncoder
 import com.vcast.sender.net.Connection
+import com.vcast.sender.net.LocalNetwork
 import com.vcast.sender.protocol.Protocol
 import java.io.IOException
 import java.util.Locale
@@ -265,6 +266,7 @@ class CastService : Service() {
 
         private fun connectAndStart() {
             if (stopped) return
+            LocalNetwork.keepOnLocalNetwork(this@CastService)
             val conn = Connection(host, port, this)
             connection = conn
             try {

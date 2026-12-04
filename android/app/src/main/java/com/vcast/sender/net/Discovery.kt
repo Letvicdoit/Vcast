@@ -67,36 +67,51 @@ class Discovery(context: Context, private val onUpdate: (List<Receiver>) -> Unit
         val found = LinkedHashMap<String, Pair<Receiver, Long>>()
         var lastPublished: List<Receiver>? = null
         try {
-            DatagramSocket().use { s ->
-                w.socket = s
-                if (!w.running) return
-                s.broadcast = true
-                s.soTimeout = 250
-                val buf = ByteArray(2048)
-                while (w.running) {
-                    sendQueries(s)
-                    val roundEnd = System.currentTimeMillis() + INTERVAL_MS
-                    while (w.running && System.currentTimeMillis() < roundEnd) {
-                        val p = DatagramPacket(buf, buf.size)
-                        try {
-                            s.receive(p)
-                        } catch (e: SocketTimeoutException) {
-                            continue
-                        }
-                        val reply = Protocol.parseDiscoveryReply(p.data, p.length) ?: continue
-                        val addr = p.address.hostAddress ?: continue
-                        val r = Receiver(reply.name, addr, reply.port)
-                        found[r.key] = r to System.currentTimeMillis()
-                        lastPublished = publish(w, found, lastPublished)
-                    }
-                    val cutoff = System.currentTimeMillis() - EXPIRE_MS
-                    found.entries.removeAll { it.value.second < cutoff }
-                    lastPublished = publish(w, found, lastPublished)
-                }
+            while (w.running) {
+                LocalNetwork.keepOnLocalNetwork(appContext)
+                DatagramSocket().use { s -> discover(w, s, found, lastPublished).also { lastPublished = it } }
             }
         } catch (e: Exception) {
             if (w.running) Log.w(TAG, "discovery stopped", e)
         }
+    }
+
+    /** Runs discovery rounds on [s] until stopped or the network choice changes. */
+    private fun discover(
+        w: Worker,
+        s: DatagramSocket,
+        found: LinkedHashMap<String, Pair<Receiver, Long>>,
+        published: List<Receiver>?,
+    ): List<Receiver>? {
+        var lastPublished = published
+        w.socket = s
+        if (!w.running) return lastPublished
+        s.broadcast = true
+        s.soTimeout = 250
+        val buf = ByteArray(2048)
+        while (w.running) {
+            sendQueries(s)
+            val roundEnd = System.currentTimeMillis() + INTERVAL_MS
+            while (w.running && System.currentTimeMillis() < roundEnd) {
+                val p = DatagramPacket(buf, buf.size)
+                try {
+                    s.receive(p)
+                } catch (e: SocketTimeoutException) {
+                    continue
+                }
+                val reply = Protocol.parseDiscoveryReply(p.data, p.length) ?: continue
+                val addr = p.address.hostAddress ?: continue
+                val r = Receiver(reply.name, addr, reply.port)
+                found[r.key] = r to System.currentTimeMillis()
+                lastPublished = publish(w, found, lastPublished)
+            }
+            val cutoff = System.currentTimeMillis() - EXPIRE_MS
+            found.entries.removeAll { it.value.second < cutoff }
+            lastPublished = publish(w, found, lastPublished)
+            // Wi-Fi gained or lost internet: start again with a socket on the right network.
+            if (LocalNetwork.keepOnLocalNetwork(appContext)) return lastPublished
+        }
+        return lastPublished
     }
 
     private fun publish(w: Worker, found: Map<String, Pair<Receiver, Long>>, last: List<Receiver>?): List<Receiver> {
@@ -112,6 +127,7 @@ class Discovery(context: Context, private val onUpdate: (List<Receiver>) -> Unit
      */
     fun probe(target: Receiver, timeoutMs: Long = 1500): Receiver? {
         var byName: Receiver? = null
+        LocalNetwork.keepOnLocalNetwork(appContext)
         try {
             DatagramSocket().use { s ->
                 s.broadcast = true

@@ -684,8 +684,81 @@ void WebServer::accept_loop()
 	}
 }
 
+/* Plain HTTP on the HTTPS port. Apps such as Downloader on a TV, and addresses
+ * typed without https://, connect without TLS. The app downloads are served
+ * directly, so a TV or phone can install Vcast from OBS with no internet;
+ * everything else is redirected to the HTTPS cast page. */
+void WebServer::handle_plain_http(vcast_socket_t sock, const std::string &peer)
+{
+	std::string buffer;
+	char chunk[4096];
+	uint64_t deadline = os_gettime_ns() + 10000000000ULL;
+	size_t header_end;
+	while ((header_end = buffer.find("\r\n\r\n")) == std::string::npos) {
+		if (buffer.size() > kMaxRequestBytes || os_gettime_ns() > deadline || !running_)
+			return;
+		int ready = wait_readable(sock, 250);
+		if (ready < 0)
+			return;
+		if (ready == 0)
+			continue;
+		int n = (int)recv(sock, chunk, (int)sizeof(chunk), 0);
+		if (n <= 0)
+			return;
+		buffer.append(chunk, (size_t)n);
+	}
+
+	HttpRequest req;
+	req.peer = peer;
+	if (!parse_request(buffer.substr(0, header_end + 2), req))
+		return;
+
+	static const char *const kDownloads[] = {"/tv", "/tv/", "/vcast-tv.apk", "/android", "/vcast-android.apk"};
+	bool download = false;
+	for (const char *path : kDownloads)
+		download = download || req.path == path;
+
+	HttpReply reply;
+	if (download && http_route_) {
+		reply = http_route_(req);
+	} else {
+		std::string host = req.header("host");
+		if (host.empty() || host.find_first_of("\r\n /") != std::string::npos)
+			host = primary_local_ip() + ":" + std::to_string(port_);
+		std::string target = req.path + (req.query.empty() ? "" : "?" + req.query);
+		reply.status = 301;
+		reply.headers.push_back({"Location", "https://" + host + target});
+		reply.content_type = "text/html; charset=utf-8";
+		reply.body =
+			"<!doctype html><a href=\"https://" + host + target + "\">Continue to the Vcast cast page</a>";
+	}
+
+	std::string head = "HTTP/1.1 " + std::to_string(reply.status) + " " + status_text(reply.status) +
+			   "\r\nServer: Vcast\r\nContent-Type: " + reply.content_type +
+			   "\r\nContent-Length: " + std::to_string(reply.body.size()) +
+			   "\r\nCache-Control: no-store\r\nConnection: close\r\n";
+	for (auto &h : reply.headers)
+		head += h.first + ": " + h.second + "\r\n";
+	head += "\r\n";
+	if (!socket_send_all(sock, head.data(), head.size()))
+		return;
+	if (req.method != "HEAD" && !reply.body.empty())
+		socket_send_all(sock, reply.body.data(), reply.body.size());
+}
+
 void WebServer::handle_connection(vcast_socket_t sock, const std::string &peer)
 {
+	/* A TLS connection starts with a handshake record (0x16); anything else is plain HTTP. */
+	if (wait_readable(sock, 10000) <= 0)
+		return;
+	unsigned char first = 0;
+	if (recv(sock, (char *)&first, 1, MSG_PEEK) != 1)
+		return;
+	if (first != 0x16) {
+		handle_plain_http(sock, peer);
+		return;
+	}
+
 	/* TLS 1.2 handshakes only touch per-connection state plus the locked RNG,
 	 * so connections can run in parallel without mbedTLS's threading layer. */
 	Connection conn(sock, peer, &tls_->conf);

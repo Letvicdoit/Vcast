@@ -649,7 +649,9 @@ void VcastDock::refreshState()
 	QString receiveText = web.empty() ? QString()
 					  : QString(T("Vcast.ReceiveUrl"))
 						    .arg(QString::fromStdString(web),
-							 QString::fromStdString(vcast_receiver_default_name()));
+							 QString::fromStdString(vcast_receiver_default_name()),
+							 /* "192.168.1.20:8443/tv" for the TV's Downloader app */
+							 QString::fromStdString(web.substr(8)) + "tv");
 	if (receiveUrlLabel_->text() != receiveText)
 		receiveUrlLabel_->setText(receiveText);
 

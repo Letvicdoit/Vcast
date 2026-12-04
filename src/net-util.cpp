@@ -18,6 +18,9 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 
 #include "net-util.h"
 
+#include <algorithm>
+#include <cctype>
+#include <cstdio>
 #include <cstring>
 
 #ifdef _WIN32
@@ -291,9 +294,43 @@ std::string primary_local_ip()
 	std::string ip = local_ip_for("8.8.8.8");
 	if (!ip.empty())
 		return ip;
-	auto ifaces = local_interfaces();
-	if (!ifaces.empty())
-		return ifaces.front().ip;
+
+	/* No route to the internet, e.g. a phone hotspot or router without
+	 * internet. Pick the most likely LAN address: a private address on a real
+	 * Wi-Fi / Ethernet adapter rather than a VPN, VM or container adapter. */
+	auto lower = [](std::string text) {
+		std::transform(text.begin(), text.end(), text.begin(),
+			       [](unsigned char c) { return (char)std::tolower(c); });
+		return text;
+	};
+	static const char *const kVirtual[] = {"vethernet", "virtualbox", "vmware",  "vmnet",    "docker",
+					       "veth",      "br-",        "virbr",   "hyper-v",  "wsl",
+					       "tun",       "tap",        "utun",    "zerotier", "tailscale",
+					       "wireguard", "wg",         "loopback"};
+	int best_score = -1000;
+	for (auto &iface : local_interfaces()) {
+		std::string name = lower(iface.name);
+		int score = 0;
+		unsigned a = 0, b = 0;
+		if (sscanf(iface.ip.c_str(), "%u.%u", &a, &b) == 2 &&
+		    ((a == 192 && b == 168) || a == 10 || (a == 172 && b >= 16 && b <= 31)))
+			score += 10;
+		for (const char *v : kVirtual)
+			if (name.compare(0, strlen(v), v) == 0 ||
+			    name.find(std::string(" ") + v) != std::string::npos ||
+			    (strlen(v) > 3 && name.find(v) != std::string::npos))
+				score -= 20;
+		if (name.find("wi-fi") != std::string::npos || name.find("wlan") != std::string::npos ||
+		    name.compare(0, 2, "wl") == 0 || name.find("wireless") != std::string::npos ||
+		    name.compare(0, 2, "en") == 0 || name.compare(0, 3, "eth") == 0 || name.find("ethernet") == 0)
+			score += 5;
+		if (score > best_score) {
+			best_score = score;
+			ip = iface.ip;
+		}
+	}
+	if (!ip.empty())
+		return ip;
 	return "127.0.0.1";
 }
 

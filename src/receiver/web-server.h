@@ -100,6 +100,7 @@ private:
 
 	void accept_loop();
 	void handle_connection(vcast_socket_t sock, const std::string &peer);
+	void handle_plain_http(vcast_socket_t sock, const std::string &peer);
 	void reap(bool all);
 
 	std::unique_ptr<Tls> tls_;
