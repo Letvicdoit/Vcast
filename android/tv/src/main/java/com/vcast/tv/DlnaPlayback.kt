@@ -50,6 +50,13 @@ class DlnaPlayback(private val context: Context, private val host: Host) {
         private set
     private var playerLive = false
     private var retries = 0
+
+    // Live latency tracking: how far playback has fallen behind real time since it started
+    // (stalls on weak Wi-Fi add up; catching up at a slightly higher speed removes them).
+    private var anchorWallMs = -1L
+    private var anchorPosMs = 0L
+    private var lagSinceMs = -1L
+    private var lastResyncMs = 0L
     private var imageThread: Thread? = null
     private var volume = 1f
     private var muted = false
@@ -63,7 +70,7 @@ class DlnaPlayback(private val context: Context, private val host: Host) {
     private val ticker = object : Runnable {
         override fun run() {
             tick()
-            CastHub.main.postDelayed(this, 500)
+            CastHub.main.postDelayed(this, TICK_MS)
         }
     }
 
@@ -90,6 +97,7 @@ class DlnaPlayback(private val context: Context, private val host: Host) {
         mimeFor(m)?.let { item.setMimeType(it) }
         p.setMediaItem(item.build())
         p.setPlaybackParameters(PlaybackParameters.DEFAULT)
+        anchorWallMs = -1L
         applyVolume()
         p.playWhenReady = true
         p.prepare()
@@ -174,6 +182,7 @@ class DlnaPlayback(private val context: Context, private val host: Host) {
                     Player.STATE_READY -> {
                         retries = 0
                         host.showMessage(null)
+                        if (anchorWallMs < 0) resetLag(p)
                     }
                     Player.STATE_BUFFERING -> host.onBuffering()
                     Player.STATE_ENDED -> {
@@ -212,6 +221,7 @@ class DlnaPlayback(private val context: Context, private val host: Host) {
         CastHub.renderer?.reportState(MediaRenderer.TransportState.TRANSITIONING)
         CastHub.main.postDelayed({
             if (player === p && media === m) {
+                anchorWallMs = -1L
                 p.setMediaItem(MediaItem.fromUri(m.uri))
                 p.prepare()
                 p.playWhenReady = true
@@ -239,16 +249,47 @@ class DlnaPlayback(private val context: Context, private val host: Host) {
         val duration = if (p.duration == C.TIME_UNSET) -1 else p.duration
         CastHub.playerSeekable = p.isCurrentMediaItemSeekable
         CastHub.renderer?.reportPosition(p.currentPosition, duration, p.isCurrentMediaItemSeekable)
-        // Live latency control: play slightly faster while too much is buffered.
+        // Live latency control: keep as little as possible between OBS and the screen.
         if (media?.isLiveStream == true && p.isPlaying) {
             val ahead = p.bufferedPosition - p.currentPosition
             val speed = p.playbackParameters.speed
+            // Video waiting in the buffer is delay: play 10% faster (pitch kept) to drain it.
             if (ahead > CATCH_UP_ABOVE_MS && speed == 1f) {
                 p.setPlaybackParameters(PlaybackParameters(CATCH_UP_SPEED))
             } else if (ahead < CATCH_UP_UNTIL_MS && speed != 1f) {
                 p.setPlaybackParameters(PlaybackParameters.DEFAULT)
             }
+            // Fallen well behind real time (stalls, a skipped stretch of stream) and not
+            // catching up: reconnect, which starts again at the live picture.
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (anchorWallMs < 0) resetLag(p)
+            val lag = (now - anchorWallMs) - (p.currentPosition - anchorPosMs)
+            if (lag > RESYNC_LAG_MS) {
+                if (lagSinceMs < 0) lagSinceMs = now
+                if (now - lagSinceMs > RESYNC_AFTER_MS && now - lastResyncMs > RESYNC_MIN_INTERVAL_MS) {
+                    lastResyncMs = now
+                    resync(p)
+                }
+            } else {
+                lagSinceMs = -1L
+            }
         }
+    }
+
+    private fun resetLag(p: ExoPlayer) {
+        anchorWallMs = android.os.SystemClock.elapsedRealtime()
+        anchorPosMs = p.currentPosition
+        lagSinceMs = -1L
+    }
+
+    /** Reconnects to the live stream (OBS starts the new connection at the next keyframe). */
+    private fun resync(p: ExoPlayer) {
+        val m = media ?: return
+        p.setMediaItem(MediaItem.fromUri(m.uri))
+        p.setPlaybackParameters(PlaybackParameters.DEFAULT)
+        anchorWallMs = -1L
+        p.prepare()
+        p.playWhenReady = true
     }
 
     private fun mimeFor(m: MediaRenderer.Media): String? {
@@ -293,13 +334,18 @@ class DlnaPlayback(private val context: Context, private val host: Host) {
     }
 
     companion object {
-        private const val LIVE_MIN_BUFFER_MS = 500
-        private const val LIVE_MAX_BUFFER_MS = 2000
-        private const val LIVE_START_MS = 300
-        private const val LIVE_REBUFFER_MS = 500
-        private const val CATCH_UP_ABOVE_MS = 1500L
-        private const val CATCH_UP_UNTIL_MS = 700L
-        private const val CATCH_UP_SPEED = 1.08f
+        // Low-latency live buffering: start after 0.1 s of video, hold at most 1 s.
+        private const val LIVE_MIN_BUFFER_MS = 300
+        private const val LIVE_MAX_BUFFER_MS = 1000
+        private const val LIVE_START_MS = 100
+        private const val LIVE_REBUFFER_MS = 200
+        private const val CATCH_UP_ABOVE_MS = 400L
+        private const val CATCH_UP_UNTIL_MS = 150L
+        private const val CATCH_UP_SPEED = 1.1f
+        private const val TICK_MS = 250L
+        private const val RESYNC_LAG_MS = 1500L
+        private const val RESYNC_AFTER_MS = 2000L
+        private const val RESYNC_MIN_INTERVAL_MS = 10000L
         private const val MAX_RETRIES = 5
     }
 }

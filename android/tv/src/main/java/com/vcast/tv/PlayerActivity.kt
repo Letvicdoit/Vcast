@@ -43,6 +43,11 @@ class PlayerActivity : Activity(), CastHub.PlayerUi, DlnaPlayback.Host {
         super.onCreate(savedInstanceState)
         CastHub.init(application)
         setContentView(R.layout.activity_player)
+        // Ask the TV for its low-latency picture mode (like Game mode): skips the TV's own
+        // picture processing, which can add 50-150 ms (Android 11+, on TVs that support it).
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            window.attributes = window.attributes.also { it.preferMinimalPostProcessing = true }
+        }
         playerView = findViewById(R.id.player_view)
         imageView = findViewById(R.id.image)
         messageView = findViewById(R.id.message)

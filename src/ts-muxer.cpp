@@ -227,8 +227,11 @@ void TsMuxer::write_pes(uint16_t pid, uint8_t &cc, uint8_t stream_id, const uint
 
 	size_t header_data_len = write_dts ? 10 : 5;
 	size_t pes_len = 3 + header_data_len + payload_size;
-	/* Unbounded length (0) is allowed for video in a transport stream. */
-	if (stream_id >= 0xE0 || pes_len > 0xFFFF)
+	/* Give the length whenever it fits: players can then decode a frame as
+	 * soon as it arrives instead of waiting for the next one to start, which
+	 * saves a frame of delay. Bigger video frames (keyframes) use the
+	 * unbounded length (0) that transport streams allow for video. */
+	if (pes_len > 0xFFFF)
 		pes_len = 0;
 	header.push_back((uint8_t)(pes_len >> 8));
 	header.push_back((uint8_t)(pes_len & 0xFF));

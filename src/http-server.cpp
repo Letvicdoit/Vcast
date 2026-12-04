@@ -38,8 +38,10 @@ const char *const kDlnaContentFeatures = "DLNA.ORG_OP=00;DLNA.ORG_CI=0;DLNA.ORG_
 
 namespace {
 
-/* A client further behind than this is skipped ahead to the next keyframe. */
-constexpr size_t kMaxQueuedBytes = 16 * 1024 * 1024;
+/* Kernel send buffer per viewer. Kept small so a viewer that falls behind
+ * (weak Wi-Fi) shows up in our own queue, where it can be skipped ahead,
+ * instead of seconds of video piling up out of sight in the kernel. */
+constexpr int kSocketSendBuffer = 256 * 1024;
 
 std::string lower(std::string s)
 {
@@ -202,7 +204,7 @@ void HttpStreamServer::broadcast(const uint8_t *data, size_t size, bool keyframe
 				continue;
 			client->synced = true;
 		}
-		if (client->queued_bytes > kMaxQueuedBytes) {
+		if (client->queued_bytes > max_backlog_) {
 			obs_log(LOG_WARNING, "Client %s is too slow, skipping ahead", client->peer.c_str());
 			client->queue.clear();
 			client->queued_bytes = 0;
@@ -263,6 +265,8 @@ void HttpStreamServer::accept_loop()
 		socket_set_nosigpipe(s);
 		int one = 1;
 		setsockopt(s, IPPROTO_TCP, TCP_NODELAY, (const char *)&one, sizeof(one));
+		int sndbuf = kSocketSendBuffer;
+		setsockopt(s, SOL_SOCKET, SO_SNDBUF, (const char *)&sndbuf, sizeof(sndbuf));
 
 		{
 			std::lock_guard<std::mutex> lock(clients_mutex_);

@@ -59,6 +59,10 @@ public:
 	uint16_t port() const { return port_; }
 	size_t client_count();
 
+	/* How far (in bytes) a slow viewer may fall behind before it is skipped
+	 * ahead to the next keyframe. Set from the bitrate to about 2 seconds. */
+	void set_max_backlog(size_t bytes) { max_backlog_ = bytes; }
+
 	/* chunk must consist of whole TS packets; keyframe marks a clean join point. */
 	void broadcast(const uint8_t *data, size_t size, bool keyframe);
 
@@ -85,6 +89,7 @@ private:
 	void reap_workers(bool all);
 
 	std::atomic<bool> running_{false};
+	std::atomic<size_t> max_backlog_{2 * 1024 * 1024};
 	uint16_t port_ = 0;
 	vcast_socket_t listen_sock_ = VCAST_INVALID_SOCKET;
 	std::thread accept_thread_;

@@ -314,6 +314,23 @@ OBS then hands out the apps itself:
 - Windows shows "No internet" for such networks. That's fine: the Vcast
   installer already allows OBS through the firewall on every network type.
 
+## How much delay is there?
+
+From OBS to a decoded picture Vcast adds about **0.2 seconds** on a good
+network (measured with `tests/measure_latency.py`). What you see on the TV
+also depends on the TV:
+
+- **Vcast TV (Android TV):** about 0.3–0.5 s in total. It starts playing almost
+  at once, speeds up slightly to catch up if Wi-Fi hiccups, and reconnects to
+  the live picture if it ever falls behind. Turn on the TV's **Game mode** (or
+  *Low latency* / *PC mode*) for the shortest delay; on Android 11+ Vcast TV
+  asks for it automatically.
+- **Other smart TVs:** their built-in players buffer 1–5 seconds before
+  playing, and Vcast can't change that. Use Vcast TV, or a projector/PC with
+  VLC (Start link) set to a small network cache, when delay matters.
+- **Lowest delay:** use 5 GHz Wi-Fi or a cable for the OBS computer and the
+  TV, and keep OBS at 60 fps if your computer can manage it.
+
 ## Troubleshooting
 
 - **iPhone doesn't list "Vcast (…)" in Screen Mirroring.**

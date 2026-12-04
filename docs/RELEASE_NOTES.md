@@ -1,3 +1,8 @@
+## What's new in 1.3.3
+
+- **Lower delay to TVs.** OBS → decoded picture now takes about **0.2 s** (was 0.3 s), measured with `tests/measure_latency.py`. Players can show each frame as soon as it arrives, and a TV on weak Wi-Fi can no longer fall more than ~2 s behind.
+- **Vcast TV keeps the delay short:** starts playing after 0.1 s, quietly catches up (10% faster, pitch kept) whenever it falls behind, reconnects to the live picture if Wi-Fi stalls leave it behind, and asks the TV for its low-latency picture mode (like Game mode, Android 11+).
+
 ## What's new in 1.3.2
 
 - **The picture fills the TV screen.** OBS now sends TVs a full 1920 x 1080 (16:9) picture by default, whatever the shape of your OBS canvas, so there are no black bars around it. (Vcast settings → Resolution → *Same as OBS output* brings back the old behaviour.)

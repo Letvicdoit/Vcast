@@ -22,6 +22,7 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 
 #include <plugin-support.h>
 
+#include <algorithm>
 #include <atomic>
 #include <mutex>
 #include <string>
@@ -120,6 +121,18 @@ bool vcast_output_start(void *ptr)
 		data->waiting_for_keyframe = true;
 		data->total_bytes = 0;
 	}
+
+	/* Let a slow viewer fall at most ~2 s behind (video + audio bitrate). */
+	int64_t kbps = 0;
+	for (obs_encoder_t *encoder :
+	     {obs_output_get_video_encoder(data->output), obs_output_get_audio_encoder(data->output, 0)}) {
+		if (!encoder)
+			continue;
+		obs_data_t *es = obs_encoder_get_settings(encoder);
+		kbps += obs_data_get_int(es, "bitrate");
+		obs_data_release(es);
+	}
+	data->server.set_max_backlog(std::max<size_t>(512 * 1024, (size_t)(kbps * 1000 / 8 * 2)));
 
 	std::string error;
 	if (!data->server.start((uint16_t)port, attempts, &error)) {

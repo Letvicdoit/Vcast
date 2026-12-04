@@ -18,6 +18,11 @@ class MirrorActivity : Activity(), CastHub.MirrorUi {
         super.onCreate(savedInstanceState)
         CastHub.init(application)
         setContentView(R.layout.activity_mirror)
+        // Ask the TV for its low-latency picture mode (like Game mode): skips the TV's own
+        // picture processing, which can add 50-150 ms (Android 11+, on TVs that support it).
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            window.attributes = window.attributes.also { it.preferMinimalPostProcessing = true }
+        }
         aspect = findViewById(R.id.aspect)
         aspect.mode = Prefs(this).pictureMode
         message = findViewById(R.id.message)
