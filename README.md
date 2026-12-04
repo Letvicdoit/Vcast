@@ -38,8 +38,10 @@ several devices at once.
 
 **Send: show OBS on a smart TV**
 
-The **Vcast** dock finds DLNA TVs on your network and casts the OBS output to
-them. It can also give you a link that opens in VLC.
+Right-click the OBS preview (or the Program view in Studio Mode) and choose
+**Cast Program to → your TV**. Vcast finds DLNA TVs on your network and casts
+the Program output to them. The **Vcast** dock has the same controls, and both
+can give you a link that opens in VLC.
 
 ➡️ **Installing and using it: [docs/INSTALL.md](docs/INSTALL.md)**
 

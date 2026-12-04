@@ -27,7 +27,9 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 #include <thread>
 #include <vector>
 
+class QEvent;
 class QLabel;
+class QMenu;
 class QLineEdit;
 class QListWidget;
 class QPushButton;
@@ -44,6 +46,7 @@ public:
 private slots:
 	void search();
 	void castToSelected();
+	void castToDevice(const vcast::DlnaDevice &device, bool from_menu);
 	void stopAll();
 	void toggleLink();
 	void addByAddress();
@@ -53,7 +56,16 @@ private slots:
 	void setCanvas1080();
 	void refreshState();
 
+protected:
+	/* Sees right-clicks on OBS's preview / program displays. */
+	bool eventFilter(QObject *watched, QEvent *event) override;
+
 private:
+	/* Watches the OBS preview and (studio mode) program displays for right-clicks. */
+	void hookDisplays();
+	/* Adds "Cast Program to" to the right-click menu OBS just opened over a display. */
+	void addCastMenu();
+	void fillCastMenu(QMenu *menu);
 	/* Runs job on a worker thread, then done on the UI thread. One job at a time. */
 	void runAsync(std::function<void()> job, std::function<void()> done);
 	void setDevices(const std::vector<vcast::DlnaDevice> &devices);

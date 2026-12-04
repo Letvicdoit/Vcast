@@ -208,9 +208,22 @@ Tips:
 
 ## 5. Show OBS on a TV
 
-In the **Vcast** dock, the TVs on your network appear in the list. Select one
-and press **Cast**. You can also press **Start link** and open the link in
-VLC.
+**Right-click the OBS screen.** Right-click the big preview in the middle of
+OBS (in Studio Mode, the **Program** screen on the right) and open **Cast
+Program to**. Vcast lists the TVs it found on your network:
+
+- Click a TV to cast the Program output to it. It gets a tick while casting.
+- **Stop** ends the cast. **Search for TVs** looks again, and **Add by IP...**
+  adds a TV that wasn't found.
+- **Start link** gives a link to open in VLC, Kodi or a phone player, and
+  **Copy link** copies it.
+
+The same controls are in the **Vcast** dock (**Docks → Vcast**): select a TV
+and press **Cast**.
+
+The TV must be on the same network and support DLNA / "screen share" / "media
+renderer". Most Samsung, LG, Sony, Philips, Panasonic, Hisense and TCL smart
+TVs do. TVs buffer for 2–5 seconds before the picture appears.
 
 ## Troubleshooting
 

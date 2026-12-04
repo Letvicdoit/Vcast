@@ -28,6 +28,11 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 #include <util/config-file.h>
 
 #include <QApplication>
+#include <QDockWidget>
+#include <QAction>
+#include <QCursor>
+#include <QMenu>
+#include <QMainWindow>
 #include <QClipboard>
 #include <QFrame>
 #include <QHBoxLayout>
@@ -329,12 +334,18 @@ void VcastDock::castToSelected()
 		setStatus(T("Vcast.Status.SelectDevice"), true);
 		return;
 	}
-	DlnaDevice device = *selected;
+	castToDevice(*selected, false);
+}
+
+void VcastDock::castToDevice(const DlnaDevice &device, bool from_menu)
+{
 	auto &manager = CastManager::instance();
 
 	std::string error;
 	if (!manager.start_sharing(&error)) {
 		setStatus(QString::fromStdString(error), true);
+		if (from_menu)
+			QMessageBox::warning(window(), T("Vcast.DockTitle"), QString::fromStdString(error));
 		return;
 	}
 
@@ -345,14 +356,18 @@ void VcastDock::castToSelected()
 	auto result = std::make_shared<std::string>();
 	auto ok = std::make_shared<bool>(false);
 	runAsync([device, result, ok]() { *ok = CastManager::instance().cast_to(device, result.get()); },
-		 [this, device, result, ok]() {
-			 if (*ok)
+		 [this, device, result, ok, from_menu]() {
+			 if (*ok) {
 				 setStatus(QString(T("Vcast.Status.Casting")).arg(QString::fromStdString(device.name)));
-			 else
-				 setStatus(QString(T("Vcast.Status.CastFailed"))
-						   .arg(QString::fromStdString(device.name),
-							QString::fromStdString(*result)),
-					   true);
+				 return;
+			 }
+			 QString message =
+				 QString(T("Vcast.Status.CastFailed"))
+					 .arg(QString::fromStdString(device.name), QString::fromStdString(*result));
+			 setStatus(message, true);
+			 /* The dock may be hidden, so say it where the user clicked. */
+			 if (from_menu)
+				 QMessageBox::warning(window(), T("Vcast.DockTitle"), message);
 		 });
 }
 
@@ -430,6 +445,101 @@ void VcastDock::addReceiver(const char *id, const char *name_key)
 	refreshState();
 }
 
+void VcastDock::hookDisplays()
+{
+	auto *main_window = static_cast<QMainWindow *>(obs_frontend_get_main_window());
+	QWidget *central = main_window ? main_window->centralWidget() : nullptr;
+	if (!central)
+		return;
+	/* The preview (the Program output outside studio mode) and studio mode's program view. */
+	for (QWidget *display : central->findChildren<QWidget *>()) {
+		if (!display->inherits("OBSQTDisplay") || display->property("vcastHooked").toBool())
+			continue;
+		display->installEventFilter(this);
+		display->setProperty("vcastHooked", true);
+	}
+}
+
+bool VcastDock::eventFilter(QObject *watched, QEvent *event)
+{
+	if (event->type() == QEvent::ContextMenu) {
+		/* OBS opens its own menu right after this; add to it once it is up. */
+		QTimer::singleShot(0, this, &VcastDock::addCastMenu);
+	}
+	return QWidget::eventFilter(watched, event);
+}
+
+void VcastDock::addCastMenu()
+{
+	auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+	if (menu) {
+		if (menu->property("vcastCastMenu").toBool())
+			return;
+		menu->setProperty("vcastCastMenu", true);
+		menu->addSeparator();
+		fillCastMenu(menu->addMenu(T("Vcast.Menu.CastProgram")));
+		return;
+	}
+	/* OBS showed no menu here: show ours on its own. */
+	QMenu own(this);
+	fillCastMenu(own.addMenu(T("Vcast.Menu.CastProgram")));
+	own.exec(QCursor::pos());
+}
+
+void VcastDock::fillCastMenu(QMenu *menu)
+{
+	auto &manager = CastManager::instance();
+	DlnaDevice current;
+	bool casting = manager.casting(&current);
+
+	if (busy_ && devices_.empty()) {
+		menu->addAction(T("Vcast.Status.Searching"))->setEnabled(false);
+	} else if (devices_.empty()) {
+		menu->addAction(T("Vcast.Menu.NoDevices"))->setEnabled(false);
+	}
+	for (const DlnaDevice &device : devices_) {
+		QAction *action = menu->addAction(QString::fromStdString(device.name));
+		action->setCheckable(true);
+		action->setChecked(casting && current.location == device.location);
+		action->setEnabled(!busy_);
+		connect(action, &QAction::triggered, this, [this, device]() { castToDevice(device, true); });
+	}
+
+	menu->addSeparator();
+	QAction *searchAction = menu->addAction(T("Vcast.Search"));
+	searchAction->setEnabled(!busy_);
+	connect(searchAction, &QAction::triggered, this, &VcastDock::search);
+	QAction *addAction = menu->addAction(T("Vcast.AddByAddress"));
+	connect(addAction, &QAction::triggered, this, &VcastDock::addByAddress);
+
+	QAction *linkAction = menu->addAction(manager.sharing() ? T("Vcast.StopLink") : T("Vcast.StartLink"));
+	linkAction->setEnabled(!busy_);
+	connect(linkAction, &QAction::triggered, this, &VcastDock::toggleLink);
+	if (manager.sharing()) {
+		QString url = QString::fromStdString(manager.stream_url());
+		QAction *copyAction = menu->addAction(QString(T("Vcast.Menu.CopyLink")).arg(url));
+		connect(copyAction, &QAction::triggered, this, [url]() { QApplication::clipboard()->setText(url); });
+	}
+
+	QAction *stopAction = menu->addAction(T("Vcast.Stop"));
+	stopAction->setEnabled(!busy_ && (casting || manager.sharing()));
+	connect(stopAction, &QAction::triggered, this, &VcastDock::stopAll);
+
+	menu->addSeparator();
+	QAction *dockAction = menu->addAction(T("Vcast.Menu.OpenDock"));
+	connect(dockAction, &QAction::triggered, this, [this]() {
+		/* OBS wraps the dock in a QDockWidget named after its id. */
+		auto *main_window = static_cast<QMainWindow *>(obs_frontend_get_main_window());
+		auto *dock = main_window ? main_window->findChild<QDockWidget *>("vcast-dock") : nullptr;
+		if (!dock)
+			dock = qobject_cast<QDockWidget *>(parentWidget());
+		if (dock) {
+			dock->show();
+			dock->raise();
+		}
+	});
+}
+
 void VcastDock::setCanvas1080()
 {
 	if (obs_video_active()) {
@@ -452,6 +562,8 @@ void VcastDock::setCanvas1080()
 
 void VcastDock::refreshState()
 {
+	hookDisplays();
+
 	/* Receivers added by hand from the Sources list also fill the screen. */
 	vcast_receiver_fit_to_screen(nullptr, true);
 
