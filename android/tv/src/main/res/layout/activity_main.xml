@@ -102,6 +102,11 @@
                 android:text="@string/boot_off" />
 
             <Button
+                android:id="@+id/picture"
+                style="@style/TvButton"
+                android:text="@string/picture_fill" />
+
+            <Button
                 android:id="@+id/overlay"
                 style="@style/TvButton"
                 android:text="@string/overlay"

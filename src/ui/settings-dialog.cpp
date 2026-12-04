@@ -64,6 +64,7 @@ SettingsDialog::SettingsDialog(QWidget *parent) : QDialog(parent)
 	form->addRow(T("Vcast.Settings.AudioBitrate"), audioBitrate_);
 
 	resolution_ = new QComboBox(this);
+	resolution_->addItem(T("Vcast.Settings.Resolution.FillTv"), (int)vcast::Resolution::FillTv);
 	resolution_->addItem(T("Vcast.Settings.Resolution.Canvas"), (int)vcast::Resolution::Canvas);
 	resolution_->addItem("1080p", (int)vcast::Resolution::P1080);
 	resolution_->addItem("720p", (int)vcast::Resolution::P720);

@@ -19,6 +19,21 @@ class PlayerActivity : Activity(), CastHub.PlayerUi, DlnaPlayback.Host {
     private lateinit var messageView: TextView
     private lateinit var playback: DlnaPlayback
     private var ended = false
+    private var pictureMode = PictureMode.FILL
+    private var videoW = 0
+    private var videoH = 0
+    private val videoListener = object : androidx.media3.common.Player.Listener {
+        override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
+            videoW = videoSize.width
+            videoH = videoSize.height
+            applyPictureMode()
+        }
+    }
+
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+    private fun applyPictureMode() {
+        playerView.resizeMode = pictureMode.resizeMode(videoW, videoH)
+    }
     private val leaveCheck = Runnable {
         // Still ours after leaving the screen (not handed to the TV input): end the cast.
         if (!ended && CastHub.playerUi === this) endByUser()
@@ -32,6 +47,8 @@ class PlayerActivity : Activity(), CastHub.PlayerUi, DlnaPlayback.Host {
         imageView = findViewById(R.id.image)
         messageView = findViewById(R.id.message)
         playback = DlnaPlayback(this, this)
+        pictureMode = Prefs(this).pictureMode
+        applyPictureMode()
         val pending = CastHub.pendingMedia
         CastHub.pendingMedia = null
         if (pending == null) {
@@ -74,6 +91,14 @@ class PlayerActivity : Activity(), CastHub.PlayerUi, DlnaPlayback.Host {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        // OK / Menu switch Fill screen / Fit / Zoom while a live cast (OBS) is shown.
+        if (PictureMode.isToggleKey(keyCode) && !playerView.useController) {
+            pictureMode = pictureMode.next()
+            Prefs(this).pictureMode = pictureMode
+            applyPictureMode()
+            PictureMode.show(this, pictureMode)
+            return true
+        }
         when (keyCode) {
             KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_MEDIA_STOP -> {
                 endByUser()
@@ -138,6 +163,8 @@ class PlayerActivity : Activity(), CastHub.PlayerUi, DlnaPlayback.Host {
 
     override fun attachPlayer(player: ExoPlayer, live: Boolean) {
         playerView.player = player
+        player.removeListener(videoListener)
+        player.addListener(videoListener)
     }
 
     override fun showImage(bitmap: Bitmap?) {

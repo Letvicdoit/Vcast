@@ -29,6 +29,9 @@ enum class Resolution : int {
 	P1080 = 1,
 	P720 = 2,
 	P480 = 3,
+	/* 1920 x 1080 (16:9), stretched if the canvas has another shape, so the
+	 * picture fills a TV screen with no black bars. */
+	FillTv = 4,
 };
 
 struct Settings {
@@ -36,7 +39,7 @@ struct Settings {
 	std::string video_encoder = "obs_x264";
 	int video_bitrate = 6000; // kbps
 	int audio_bitrate = 160;  // kbps
-	Resolution resolution = Resolution::Canvas;
+	Resolution resolution = Resolution::FillTv;
 	std::string title = "OBS Studio";
 	std::string last_device_location;
 

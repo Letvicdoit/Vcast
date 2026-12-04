@@ -48,6 +48,16 @@ void scaled_size(Resolution res, uint32_t &width, uint32_t &height)
 	if (res == Resolution::Canvas || !obs_get_video_info(&ovi) || ovi.output_height == 0)
 		return;
 
+	if (res == Resolution::FillTv) {
+		/* TVs are 16:9: send exactly 1920 x 1080 so the picture fills the
+		 * screen. A 1920 x 1080 canvas is sent as it is. */
+		if (ovi.output_width != 1920 || ovi.output_height != 1080) {
+			width = 1920;
+			height = 1080;
+		}
+		return;
+	}
+
 	uint32_t target = res == Resolution::P1080 ? 1080 : res == Resolution::P720 ? 720 : 480;
 	if (target >= ovi.output_height)
 		return; // never upscale

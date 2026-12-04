@@ -1,3 +1,8 @@
+## What's new in 1.3.2
+
+- **The picture fills the TV screen.** OBS now sends TVs a full 1920 x 1080 (16:9) picture by default, whatever the shape of your OBS canvas, so there are no black bars around it. (Vcast settings → Resolution → *Same as OBS output* brings back the old behaviour.)
+- **Vcast TV: Picture setting.** *Fill screen* (default), *Fit (black bars)* or *Zoom (crop edges)*. Change it on the Vcast TV home screen, or press **OK** / **Menu** on the remote while a cast is showing. Upright phone screens are always shown whole in *Fill screen*.
+
 ## What's new in 1.3.1
 
 - **Vcast is now a TV input.** Install Vcast TV (`vcast-tv.apk`) and **"Vcast"** is registered as an input on the TV, alongside HDMI. Pick it from the TV's Inputs / Source list (Sony, Philips, TCL, Hisense and other Android / Google TV televisions) or from the Live Channels app (Chromecast with Google TV, Shield and other streaming boxes). It shows what OBS or a phone is casting, or a "waiting for a cast" screen with the TV's name and IP. Fire TV has no input list; there Vcast TV works as a normal app.

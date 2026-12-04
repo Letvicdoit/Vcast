@@ -5,12 +5,24 @@ import android.util.AttributeSet
 import android.view.View
 import android.widget.FrameLayout
 
-/** Measures itself to the largest size with the given aspect ratio (letterbox / pillarbox). */
+/** Sizes the video for the [PictureMode]: whole screen, letterboxed, or cropped to cover. */
 class AspectFrameLayout @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : FrameLayout(context, attrs) {
     private var aspect = 16f / 9f
+    private var videoW = 0
+    private var videoH = 0
+
+    var mode: PictureMode = PictureMode.FILL
+        set(value) {
+            if (field != value) {
+                field = value
+                requestLayout()
+            }
+        }
 
     fun setAspectRatio(width: Int, height: Int) {
         if (width <= 0 || height <= 0) return
+        videoW = width
+        videoH = height
         val a = width.toFloat() / height
         if (a != aspect) {
             aspect = a
@@ -26,10 +38,23 @@ class AspectFrameLayout @JvmOverloads constructor(context: Context, attrs: Attri
             return
         }
         var w = maxW
-        var h = (maxW / aspect).toInt()
-        if (h > maxH) {
-            h = maxH
-            w = (maxH * aspect).toInt()
+        var h = maxH
+        when (mode.effective(videoW, videoH)) {
+            PictureMode.FILL -> Unit // the whole screen
+            PictureMode.FIT -> {
+                h = (maxW / aspect).toInt()
+                if (h > maxH) {
+                    h = maxH
+                    w = (maxH * aspect).toInt()
+                }
+            }
+            PictureMode.ZOOM -> {
+                h = (maxW / aspect).toInt()
+                if (h < maxH) {
+                    h = maxH
+                    w = (maxH * aspect).toInt()
+                }
+            }
         }
         super.onMeasure(
             View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),

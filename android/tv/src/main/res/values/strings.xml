@@ -23,6 +23,10 @@
     <string name="reset_default">Default</string>
     <string name="boot_on">Start when the TV turns on: On</string>
     <string name="boot_off">Start when the TV turns on: Off</string>
+    <string name="picture_label">Picture: %1$s</string>
+    <string name="picture_fill">Fill screen</string>
+    <string name="picture_fit">Fit (black bars)</string>
+    <string name="picture_zoom">Zoom (crop edges)</string>
     <string name="overlay">Allow opening casts from the background</string>
     <string name="overlay_unavailable">This TV does not offer that setting.</string>
     <string name="notification_title">Vcast TV is ready</string>

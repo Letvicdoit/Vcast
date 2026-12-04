@@ -8,7 +8,7 @@ import android.view.SurfaceView
 import android.view.View
 import android.widget.TextView
 
-/** Fullscreen phone mirror (Vcast app protocol); keeps the phone's aspect ratio. */
+/** Fullscreen phone mirror (Vcast app protocol), sized by the [PictureMode]. */
 class MirrorActivity : Activity(), CastHub.MirrorUi {
     private lateinit var aspect: AspectFrameLayout
     private lateinit var message: TextView
@@ -19,6 +19,7 @@ class MirrorActivity : Activity(), CastHub.MirrorUi {
         CastHub.init(application)
         setContentView(R.layout.activity_mirror)
         aspect = findViewById(R.id.aspect)
+        aspect.mode = Prefs(this).pictureMode
         message = findViewById(R.id.message)
         if (!CastHub.mirrorActive) {
             finish()
@@ -66,6 +67,13 @@ class MirrorActivity : Activity(), CastHub.MirrorUi {
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_MEDIA_STOP) {
             leave()
+            return true
+        }
+        if (PictureMode.isToggleKey(keyCode)) {
+            val prefs = Prefs(this)
+            prefs.pictureMode = prefs.pictureMode.next()
+            aspect.mode = prefs.pictureMode
+            PictureMode.show(this, prefs.pictureMode)
             return true
         }
         return super.onKeyDown(keyCode, event)

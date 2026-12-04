@@ -63,6 +63,12 @@ void Settings::load()
 	video_bitrate = (int)obs_data_get_int(data, "video_bitrate");
 	audio_bitrate = (int)obs_data_get_int(data, "audio_bitrate");
 	resolution = (Resolution)obs_data_get_int(data, "resolution");
+	/* Settings from before 1.3.2 stored "Same as OBS output" as the default;
+	 * move them once to filling the TV screen. */
+	if (obs_data_get_int(data, "settings_version") < 2 && resolution == Resolution::Canvas)
+		resolution = Resolution::FillTv;
+	if ((int)resolution < 0 || (int)resolution > (int)Resolution::FillTv)
+		resolution = Resolution::FillTv;
 	title = obs_data_get_string(data, "title");
 	last_device_location = obs_data_get_string(data, "last_device_location");
 	obs_data_release(data);
@@ -86,6 +92,7 @@ void Settings::save() const
 	obs_data_set_int(data, "video_bitrate", video_bitrate);
 	obs_data_set_int(data, "audio_bitrate", audio_bitrate);
 	obs_data_set_int(data, "resolution", (int)resolution);
+	obs_data_set_int(data, "settings_version", 2);
 	obs_data_set_string(data, "title", title.c_str());
 	obs_data_set_string(data, "last_device_location", last_device_location.c_str());
 	obs_data_save_json_safe(data, path.c_str(), "tmp", "bak");

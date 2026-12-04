@@ -52,6 +52,10 @@ class MainActivity : Activity() {
             refresh()
         }
         overlayButton.setOnClickListener { openOverlaySettings() }
+        findViewById<Button>(R.id.picture).setOnClickListener {
+            prefs.pictureMode = prefs.pictureMode.next()
+            refresh()
+        }
         rename.requestFocus()
 
         ReceiverService.start(this)
@@ -93,6 +97,7 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.instr_other).text = getString(R.string.instr_other, name)
         findViewById<TextView>(R.id.instr_ip).text = getString(R.string.instr_ip, name, ip ?: "?")
         bootButton.text = getString(if (prefs.startOnBoot) R.string.boot_on else R.string.boot_off)
+        findViewById<Button>(R.id.picture).text = getString(R.string.picture_label, getString(prefs.pictureMode.labelRes))
         overlayButton.visibility = if (Build.VERSION.SDK_INT >= 29 && !Settings.canDrawOverlays(this)) View.VISIBLE else View.GONE
     }
 

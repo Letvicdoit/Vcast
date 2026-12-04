@@ -268,7 +268,13 @@ Settings → Inputs.) On streaming boxes (Chromecast with Google TV, Shield,
 Mi Box) it appears as a channel source in the **Live Channels** app. Fire TV has
 no input list; use the app there.
 
-**Use it:** open **Vcast TV**, or switch to the **Vcast** input. It shows *Ready*, the TV's name and its IP
+**Use it:** open **Vcast TV**, or switch to the **Vcast** input.
+
+**Picture size:** the cast fills the whole TV screen. OBS sends a 1920 × 1080
+picture by default (Vcast settings → Resolution → *Fill the TV screen*). In
+Vcast TV, press **OK** or **Menu** on the remote while a cast is showing to
+switch between *Fill screen*, *Fit (black bars)* and *Zoom (crop edges)*, or
+change **Picture** on the home screen. It shows *Ready*, the TV's name and its IP
 address. In OBS, right-click the preview → **Cast Program to** → pick the TV.
 If the TV isn't listed, choose **Add by IP...** and type the address shown on
 the TV. Do the same on every TV, then add them one by one from the right-click
