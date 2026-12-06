@@ -114,10 +114,17 @@ bool CastManager::ensure_encoders(std::string *error)
 
 	obs_data_t *as = obs_data_create();
 	obs_data_set_int(as, "bitrate", settings_.audio_bitrate);
+	size_t mixer = (size_t)(settings_.audio_track - 1);
+	if (audio_encoder_ && audio_mixer_ != mixer && !obs_encoder_active(audio_encoder_)) {
+		/* The track is fixed when the encoder is made: make a new one. */
+		obs_encoder_release(audio_encoder_);
+		audio_encoder_ = nullptr;
+	}
 	if (!audio_encoder_) {
 		const char *audio_id = pick_audio_encoder();
 		if (audio_id)
-			audio_encoder_ = obs_audio_encoder_create(audio_id, "vcast_audio", as, 0, nullptr);
+			audio_encoder_ = obs_audio_encoder_create(audio_id, "vcast_audio", as, mixer, nullptr);
+		audio_mixer_ = mixer;
 	} else {
 		obs_encoder_update(audio_encoder_, as);
 	}

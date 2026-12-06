@@ -41,21 +41,37 @@ li { margin: 4px 0; }
 a.button { display: block; text-align: center; text-decoration: none; background: var(--accent);
            color: var(--accent-text); border-radius: 12px; padding: 14px; font-weight: 600; margin-top: 10px; }
 code { background: var(--bg); padding: 1px 6px; border-radius: 6px; }
+.modes { display: flex; gap: 8px; margin: 4px 0 6px; }
+.modes label { flex: 1; margin: 0; text-align: center; border: 2px solid var(--line, #8884); border-radius: 12px;
+               padding: 10px; font-weight: 600; cursor: pointer; }
+.modes input { position: absolute; opacity: 0; pointer-events: none; }
+.modes label:has(input:checked) { border-color: var(--accent); }
 </style>
 </head>
 <body>
 <main>
   <h1>Cast to OBS</h1>
-  <p class="sub">Show this device's screen in OBS on the same network.</p>
+  <p class="sub">Show this device's screen or camera in OBS on the same network.</p>
 
   <section class="card" id="share-card">
-    <h2>Share this screen</h2>
+    <h2>Send to OBS</h2>
+    <div class="modes" id="mode-wrap">
+      <label><input type="radio" name="mode" value="screen" checked> 🖥️ Screen</label>
+      <label><input type="radio" name="mode" value="camera"> 📷 Camera</label>
+    </div>
+    <div id="camera-opts" class="hidden">
+      <label for="facing">Camera</label>
+      <select id="facing">
+        <option value="environment">Back camera</option>
+        <option value="user">Front camera (selfie)</option>
+      </select>
+    </div>
     <div id="receiver-wrap">
       <label for="receiver">Cast to</label>
       <select id="receiver"></select>
     </div>
     <div class="row">
-      <label><input type="checkbox" id="audio" checked> Include sound</label>
+      <label><input type="checkbox" id="audio" checked> <span id="audio-label">Include sound</span></label>
       <label>Quality
         <select id="quality" style="width:auto">
           <option value="1080">1080p</option>
@@ -65,6 +81,7 @@ code { background: var(--bg); padding: 1px 6px; border-radius: 6px; }
       </label>
     </div>
     <button class="primary" id="start">Share screen</button>
+    <button class="hidden" id="flip">Switch camera</button>
     <button class="danger hidden" id="stop">Stop sharing</button>
     <div id="status"></div>
     <video id="preview" muted playsinline autoplay></video>
@@ -96,7 +113,7 @@ code { background: var(--bg); padding: 1px 6px; border-radius: 6px; }
 (() => {
   const $ = (id) => document.getElementById(id);
   const statusEl = $('status');
-  let ws = null, recorder = null, stream = null, sendChain = Promise.resolve(), stopping = false;
+  let ws = null, recorder = null, stream = null, sendChain = Promise.resolve(), stopping = false, wakeLock = null;
 
   function setStatus(text, kind) {
     statusEl.textContent = text;
@@ -116,15 +133,35 @@ code { background: var(--bg); padding: 1px 6px; border-radius: 6px; }
   const canShare = window.isSecureContext && navigator.mediaDevices &&
     typeof navigator.mediaDevices.getDisplayMedia === 'function' && typeof MediaRecorder !== 'undefined';
 
-  // Phone browsers expose the API but can't capture the screen; they use AirPlay / the app instead.
-  if (!canShare || isPhone) {
-    $('share-card').classList.add('hidden');
-    if (!isPhone) $('unsupported').classList.remove('hidden');
+  // Any phone or computer browser can send its camera (and microphone) to OBS.
+  const canCamera = window.isSecureContext && navigator.mediaDevices &&
+    typeof navigator.mediaDevices.getUserMedia === 'function' && typeof MediaRecorder !== 'undefined';
+  const screenOk = canShare && !isPhone;
+
+  const mode = () => (document.querySelector('input[name=mode]:checked') || {}).value || 'screen';
+  function showMode() {
+    const camera = mode() === 'camera';
+    $('camera-opts').classList.toggle('hidden', !camera);
+    $('audio-label').textContent = camera ? 'Microphone' : 'Include sound';
+    if (!recorder) $('start').textContent = camera ? 'Start camera' : 'Share screen';
+  }
+  document.querySelectorAll('input[name=mode]').forEach((r) => r.addEventListener('change', showMode));
+
+  // Phone browsers expose the API but can't capture the screen; they use AirPlay / the app
+  // for the screen, and this page for the camera.
+  if (!screenOk) {
+    $('mode-wrap').classList.add('hidden');
+    document.querySelector('input[name=mode][value=camera]').checked = true;
+    if (!canCamera) {
+      $('share-card').classList.add('hidden');
+      if (!isPhone) $('unsupported').classList.remove('hidden');
+    }
     if (/iPhone|iPad|iPod/.test(navigator.userAgent))
       $('unsupported-text').textContent = 'On iPhone and iPad, use Screen Mirroring as shown below.';
     else if (/Android/.test(navigator.userAgent))
       $('unsupported-text').textContent = 'On Android, use the Vcast app as shown below.';
   }
+  showMode();
   if (isPhone) {
     // Put the instructions for this phone first.
     const first = /Android/.test(navigator.userAgent) ? $('android') : $('iphone');
@@ -182,8 +219,13 @@ code { background: var(--bg); padding: 1px 6px; border-radius: 6px; }
     ws = null;
     $('preview').style.display = 'none';
     $('preview').srcObject = null;
+    if (wakeLock) { try { wakeLock.release(); } catch (e) {} }
+    wakeLock = null;
     $('start').classList.remove('hidden');
     $('stop').classList.add('hidden');
+    $('flip').classList.add('hidden');
+    $('mode-wrap').style.pointerEvents = '';
+    showMode();
     $('start').disabled = false;
     if (message !== undefined) setStatus(message, kind);
     loadReceivers();
@@ -195,9 +237,16 @@ code { background: var(--bg); padding: 1px 6px; border-radius: 6px; }
     const height = parseInt($('quality').value, 10);
     $('start').disabled = true;
     stopping = false;
-    setStatus('Choose what to share...');
+    const camera = mode() === 'camera';
+    setStatus(camera ? 'Allow the camera' + ($('audio').checked ? ' and microphone' : '') + '...' : 'Choose what to share...');
     try {
-      stream = await navigator.mediaDevices.getDisplayMedia({
+      if (camera) {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: $('facing').value }, width: { ideal: Math.round(height * 16 / 9) },
+                   height: { ideal: height }, frameRate: { ideal: 30 } },
+          audio: $('audio').checked ? { echoCancellation: true, noiseSuppression: true } : false,
+        });
+      } else stream = await navigator.mediaDevices.getDisplayMedia({
         video: { height: { ideal: height }, frameRate: { ideal: 30, max: 60 } },
         audio: $('audio').checked,
         systemAudio: 'include',
@@ -205,7 +254,9 @@ code { background: var(--bg); padding: 1px 6px; border-radius: 6px; }
         surfaceSwitching: 'include',
       });
     } catch (e) {
-      cleanup(e && e.name === 'NotAllowedError' ? 'Sharing was cancelled.' : 'Could not capture the screen: ' + e, 'err');
+      cleanup(e && e.name === 'NotAllowedError'
+        ? (camera ? 'Camera access was blocked. Allow it in the browser\'s site settings and try again.' : 'Sharing was cancelled.')
+        : (camera ? 'Could not open the camera: ' : 'Could not capture the screen: ') + e, 'err');
       return;
     }
 
@@ -223,6 +274,10 @@ code { background: var(--bg); padding: 1px 6px; border-radius: 6px; }
     $('preview').style.display = 'block';
     $('start').classList.add('hidden');
     $('stop').classList.remove('hidden');
+    $('flip').classList.toggle('hidden', !camera);
+    $('mode-wrap').style.pointerEvents = 'none';
+    // Keep a phone's screen on while it sends its camera (it stops when the phone sleeps).
+    if (camera && navigator.wakeLock) navigator.wakeLock.request('screen').then((l) => { wakeLock = l; }).catch(() => {});
     stream.getVideoTracks()[0].addEventListener('ended', () => cleanup('Stopped sharing.'));
 
     setStatus('Connecting to OBS...');
@@ -239,7 +294,8 @@ code { background: var(--bg); padding: 1px 6px; border-radius: 6px; }
         });
       };
       recorder.start(100);
-      setStatus('Casting to OBS' + (hasAudio ? ' with sound' : '') + '.', 'ok');
+      setStatus((camera ? 'Sending the camera to OBS' : 'Casting to OBS') +
+        (hasAudio ? (camera ? ' with the microphone' : ' with sound') : '') + '.', 'ok');
     };
     ws.onmessage = (e) => {
       if (typeof e.data !== 'string') return;
@@ -255,6 +311,12 @@ code { background: var(--bg); padding: 1px 6px; border-radius: 6px; }
 
   $('start').addEventListener('click', start);
   $('stop').addEventListener('click', () => cleanup('Stopped sharing.'));
+  $('flip').addEventListener('click', () => {
+    // MediaRecorder can't change camera mid-stream: restart with the other one.
+    $('facing').value = $('facing').value === 'user' ? 'environment' : 'user';
+    cleanup('Switching camera...');
+    start();
+  });
   loadReceivers();
   setInterval(() => { if (!recorder) loadReceivers(); }, 5000);
 })();

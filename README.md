@@ -28,6 +28,7 @@ cast to a smart TV:
 | iPhone, iPad, Mac | Built-in **Screen Mirroring** (AirPlay). Pick "Vcast (your PC)" |
 | Android phone / tablet | The free **Vcast** Android app (in `android/`, served by OBS at `https://<pc>:8443/android`) |
 | Windows laptop, Chromebook, Linux, Mac | Open `https://<pc>:8443` in Chrome / Edge / Firefox / Safari and press **Share screen** |
+| **Phone camera** (any phone) | Vcast Android app → **Camera**, or open `https://<pc>:8443` in the phone's browser (iPhone too) → **Start camera**. Sends the camera plus microphone |
 | Windows laptop **Win + K**, Android "Cast / Smart View" | Miracast, Windows OBS only: add the **Vcast Win+K Receiver** source. It drives Windows' built-in *Wireless Display* receiver (see [docs/INSTALL.md](docs/INSTALL.md)) |
 
 Every cast is shown at **1920 × 1080** by default, scaled to fit with black
@@ -203,7 +204,7 @@ tests/run-receiver-e2e.sh build_x86_64  # fake Android app + real Chromium -> OB
 ```
 iPhone/Mac ──AirPlay (mDNS + RTSP, FairPlay)──┐
 Android app ──UDP discovery + TCP H.264/AAC───┼──► Vcast Screen Receiver ──► FFmpeg decode ──► OBS source
-Laptop browser ──HTTPS page + WebSocket WebM──┘
+Browser (screen or camera) ──HTTPS + WebSocket WebM/MP4──┘
 ```
 
 - **AirPlay** comes from [UxPlay](https://github.com/FDH2/UxPlay) (GPL-3.0),

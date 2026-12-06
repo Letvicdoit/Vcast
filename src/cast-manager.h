@@ -72,6 +72,7 @@ private:
 	obs_output_t *output_ = nullptr;
 	obs_encoder_t *video_encoder_ = nullptr;
 	obs_encoder_t *audio_encoder_ = nullptr;
+	size_t audio_mixer_ = 0; // OBS audio track (0-based) audio_encoder_ was made for
 
 	mutable std::mutex device_mutex_;
 	std::vector<DlnaDevice> devices_;

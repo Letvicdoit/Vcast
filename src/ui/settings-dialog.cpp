@@ -63,6 +63,14 @@ SettingsDialog::SettingsDialog(QWidget *parent) : QDialog(parent)
 	audioBitrate_->setCurrentIndex(index >= 0 ? index : 2);
 	form->addRow(T("Vcast.Settings.AudioBitrate"), audioBitrate_);
 
+	audioTrack_ = new QComboBox(this);
+	audioTrack_->addItem(T("Vcast.Settings.AudioTrack.Main"), 1);
+	for (int track = 2; track <= MAX_AUDIO_MIXES; track++)
+		audioTrack_->addItem(QString(T("Vcast.Settings.AudioTrack.N")).arg(track), track);
+	audioTrack_->setCurrentIndex(qBound(0, s.audio_track - 1, audioTrack_->count() - 1));
+	audioTrack_->setToolTip(T("Vcast.Settings.AudioTrack.Tip"));
+	form->addRow(T("Vcast.Settings.AudioTrack"), audioTrack_);
+
 	resolution_ = new QComboBox(this);
 	resolution_->addItem(T("Vcast.Settings.Resolution.FillTv"), (int)vcast::Resolution::FillTv);
 	resolution_->addItem(T("Vcast.Settings.Resolution.Canvas"), (int)vcast::Resolution::Canvas);
@@ -100,6 +108,7 @@ void SettingsDialog::accept()
 		s.video_encoder = encoder_->currentData().toString().toStdString();
 	s.video_bitrate = videoBitrate_->value();
 	s.audio_bitrate = audioBitrate_->currentData().toInt();
+	s.audio_track = audioTrack_->currentData().toInt();
 	s.resolution = (vcast::Resolution)resolution_->currentData().toInt();
 	s.port = port_->value();
 	s.title = title_->text().trimmed().toStdString();

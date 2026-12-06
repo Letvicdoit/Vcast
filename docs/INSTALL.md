@@ -102,7 +102,7 @@ Output (Scaled) Resolution → 1920x1080**.
 | --- | --- |
 | **iPhone / iPad** | Open **Control Center** → **Screen Mirroring** → pick **Vcast (your computer name)** |
 | **Mac** | Menu bar **Control Center** → **Screen Mirroring** → **Vcast (…)** |
-| **Android** | Install the **Vcast** app (see below), open it, tap your OBS computer, then **Cast screen → Start now** |
+| **Android** | Install the **Vcast** app (see below), open it, tap your OBS computer, then **Cast screen → Start now** (or choose **Camera** to send the phone's camera) |
 | **Windows laptop, Chromebook, Linux, Mac** | In Chrome, Edge, Firefox or Safari open the address shown in the dock, e.g. `https://192.168.1.20:8443`, and press **Share screen** |
 
 **Laptop browsers warn about the certificate.** Vcast uses a private
@@ -157,6 +157,27 @@ couple of extra questions:
 twice, tap the pencil/edit icon, drag the tile into place, or use **Add tile to
 Quick Settings** in the app). Tapping it casts to the OBS you used last; tap
 it again to stop.
+
+### Phone camera (and microphone) into OBS
+
+Any phone can send its **camera** to OBS as a live camera source, with its
+microphone, over the same Wi‑Fi or hotspot (no internet needed). Add a *Vcast
+Screen Receiver* source first (see above).
+
+- **Android, with the Vcast app:** open Vcast, choose **Camera** (back or
+  front), keep **Microphone** on if you want the sound, then tap your OBS
+  computer → **Send camera**. Allow the camera and microphone the first
+  time. While it runs, the app shows a preview so you can frame the shot.
+  **Switch camera** flips between front and back without stopping. Turn the
+  phone sideways for a landscape picture; OBS refits it automatically.
+- **iPhone, iPad or any phone without the app:** in the phone's browser
+  (Safari or Chrome), open the address shown in the Vcast dock, e.g.
+  `https://192.168.1.20:8443`. Accept the certificate warning, press
+  **Start camera** and allow the camera and microphone. **Switch camera**
+  changes between front and back. Keep the page open with the screen on while
+  you film.
+- **Laptop webcam:** open the same address in a laptop browser, choose
+  **📷 Camera** and press **Start camera**.
 
 ### Apps that show black or have no sound
 
@@ -303,6 +324,24 @@ casting. Bookmark the page on the TV to open it next time. If the TV's browser
 says it can't play the video, it's too old for live video in the browser: use
 an HDMI cable, or plug a cheap Android TV / Google TV / Fire TV stick into the
 TV and install Vcast TV on it (above).
+
+### What gets sent: pictures, videos and sound
+
+Vcast sends exactly what is in the OBS **Program**. That includes images and
+slideshows, video files of any length, cameras, phone casts, browser sources
+and text. Videos keep playing for as long as OBS plays them: there is no time
+limit. During a 15-minute test with a 30-minute video, the picture stayed in
+sync and the browser never needed to reconnect. If a viewer's Wi‑Fi drops,
+the TV and browser players reconnect by themselves.
+
+**Sound, including your microphone.** Vcast sends OBS's main audio mix: every
+source in the **Audio Mixer** (Mic/Aux, Desktop Audio, video files, phone
+casts), as long as it isn't muted. To send your microphone, check it moves in
+the Audio Mixer when you speak.
+- Vcast settings → **Sound** can pick another OBS audio track (2–6) if you use
+  tracks to keep some sounds off the TV.
+- In Audio Mixer → ⋮ → *Advanced Audio Properties* you choose which sources go
+  to which track.
 
 ## 6. Share the Program as a link (any browser, on Wi-Fi or over the internet)
 

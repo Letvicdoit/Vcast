@@ -72,6 +72,10 @@ void Settings::load()
 	title = obs_data_get_string(data, "title");
 	last_device_location = obs_data_get_string(data, "last_device_location");
 	auto_share = obs_data_get_bool(data, "auto_share");
+	if (obs_data_has_user_value(data, "audio_track"))
+		audio_track = (int)obs_data_get_int(data, "audio_track");
+	if (audio_track < 1 || audio_track > MAX_AUDIO_MIXES)
+		audio_track = 1;
 	obs_data_release(data);
 
 	if (port < 1024 || port > 65000)
@@ -97,6 +101,7 @@ void Settings::save() const
 	obs_data_set_string(data, "title", title.c_str());
 	obs_data_set_string(data, "last_device_location", last_device_location.c_str());
 	obs_data_set_bool(data, "auto_share", auto_share);
+	obs_data_set_int(data, "audio_track", audio_track);
 	obs_data_save_json_safe(data, path.c_str(), "tmp", "bak");
 	obs_data_release(data);
 }

@@ -44,6 +44,9 @@ struct Settings {
 	std::string last_device_location;
 	/* Start the browser link (http://<PC-IP>:8090/tv) when OBS starts. */
 	bool auto_share = false;
+	/* OBS audio track (1-6) sent with the picture. Track 1 is OBS's main mix:
+	 * the microphone, desktop audio and every other source in the Audio Mixer. */
+	int audio_track = 1;
 
 	void load();
 	void save() const;

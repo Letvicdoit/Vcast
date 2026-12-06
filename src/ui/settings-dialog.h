@@ -36,6 +36,7 @@ private:
 	QComboBox *encoder_;
 	QSpinBox *videoBitrate_;
 	QComboBox *audioBitrate_;
+	QComboBox *audioTrack_;
 	QComboBox *resolution_;
 	QSpinBox *port_;
 	QLineEdit *title_;

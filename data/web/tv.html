@@ -123,6 +123,16 @@
     show(started ? 'Connecting to OBS…' : 'Press OK to start.');
   }
 
+  // Long sessions: if the picture freezes (Wi-Fi drop, OBS restarted the link,
+  // a timestamp jump after many hours) reconnect to the live stream by itself.
+  var lastTime = -1, frozenFor = 0;
+  setInterval(function () {
+    if (!player || video.paused || video.readyState < 2) { frozenFor = 0; lastTime = -1; return; }
+    if (video.currentTime === lastTime) frozenFor++;
+    else { frozenFor = 0; lastTime = video.currentTime; }
+    if (frozenFor >= 6) { frozenFor = 0; lastTime = -1; retry('The picture stopped.'); }
+  }, 1000);
+
   video.addEventListener('playing', function () { hidePanel(); });
   video.addEventListener('error', function () { if (!player) retry('This browser could not play the stream.'); });
 
