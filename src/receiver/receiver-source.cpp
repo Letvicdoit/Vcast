@@ -473,17 +473,21 @@ HttpReply ReceiverHub::handle_http(const HttpRequest &req)
 				"\",\"busy\":\"" + json_escape(r->current_sender()) + "\"}";
 		}
 		char *apk = obs_module_file("android/vcast-android.apk");
-		json += std::string("],\"android_app\":") + (apk ? "true" : "false") + "}";
+		char *camera = obs_module_file("android/vcast-camera.apk");
+		json += std::string("],\"android_app\":") + (apk ? "true" : "false") +
+			",\"camera_app\":" + (camera ? "true" : "false") + "}";
 		bfree(apk);
+		bfree(camera);
 		reply.content_type = "application/json";
 		reply.body = json;
 		return reply;
 	}
-	/* The phone and TV apps ship inside the plugin, so devices can install them
-	 * from OBS without internet (the web server also answers these over plain HTTP). */
+	/* The phone, camera and TV apps ship inside the plugin, so devices can install
+	 * them from OBS without internet (the web server also answers these over plain HTTP). */
 	bool tv = req.path == "/tv" || req.path == "/tv/" || req.path == "/vcast-tv.apk";
-	if (tv || req.path == "/android" || req.path == "/vcast-android.apk") {
-		const char *file_name = tv ? "vcast-tv.apk" : "vcast-android.apk";
+	bool camera = req.path == "/camera" || req.path == "/camera/" || req.path == "/vcast-camera.apk";
+	if (tv || camera || req.path == "/android" || req.path == "/vcast-android.apk") {
+		const char *file_name = tv ? "vcast-tv.apk" : camera ? "vcast-camera.apk" : "vcast-android.apk";
 		char *apk = obs_module_file((std::string("android/") + file_name).c_str());
 		if (apk) {
 			std::ifstream f(apk, std::ios::binary);
@@ -499,7 +503,9 @@ HttpReply ReceiverHub::handle_http(const HttpRequest &req)
 		reply.status = 404;
 		reply.content_type = "text/html; charset=utf-8";
 		reply.body = std::string("<!doctype html><meta name=viewport content='width=device-width'><p>") +
-			     (tv ? "The Vcast TV app" : "The Android app") +
+			     (tv       ? "The Vcast TV app"
+			      : camera ? "The Vcast Camera app"
+				       : "The Android app") +
 			     " is not bundled with this build. Download it from the Vcast releases page.";
 		return reply;
 	}

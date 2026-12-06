@@ -106,6 +106,14 @@ details#cam-settings summary { font-weight: 600; cursor: pointer; padding: 6px 0
     <video id="preview" muted playsinline autoplay></video>
   </section>
 
+  <section class="card" id="camera-app">
+    <h2>📷 Phone camera</h2>
+    <p id="camera-android" class="hidden">Install the free <b>Vcast Camera</b> app, open it, pick this OBS and press Start. It sends the camera and microphone, with zoom, flashlight, focus and more.</p>
+    <a class="button hidden" id="camera-apk" href="/camera">Download Vcast Camera (APK)</a>
+    <p id="camera-ios" class="hidden">Get the <b>Vcast Camera</b> iPhone app (<code>vcast-camera.ipa</code> on the Vcast releases page; install it from a computer with Sideloadly or AltStore). No app yet? Use <b>Start camera</b> above.</p>
+    <p id="camera-other" class="sub hidden">On a phone, use the Vcast Camera app (Android or iPhone) to send its camera to OBS.</p>
+  </section>
+
   <section class="card hidden" id="unsupported">
     <h2>This browser can't share its screen</h2>
     <p id="unsupported-text">Open this page on a laptop or desktop in Chrome, Edge, Firefox or Safari.</p>
@@ -168,7 +176,15 @@ details#cam-settings summary { font-weight: 600; cursor: pointer; padding: 6px 0
 
   // Phone browsers expose the API but can't capture the screen; they use AirPlay / the app
   // for the screen, and this page for the camera.
-  if (!screenOk) {
+  const isAndroid = /Android/.test(navigator.userAgent);
+  const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  $('camera-android').classList.toggle('hidden', !isAndroid);
+  $('camera-ios').classList.toggle('hidden', !isIos);
+  $('camera-other').classList.toggle('hidden', isAndroid || isIos);
+  if (isAndroid) {
+    // Android phones send their camera with the Vcast Camera app, not the browser.
+    $('share-card').classList.add('hidden');
+  } else if (!screenOk) {
     $('mode-wrap').classList.add('hidden');
     document.querySelector('input[name=mode][value=camera]').checked = true;
     if (!canCamera) {
@@ -185,6 +201,8 @@ details#cam-settings summary { font-weight: 600; cursor: pointer; padding: 6px 0
     // Put the instructions for this phone first.
     const first = /Android/.test(navigator.userAgent) ? $('android') : $('iphone');
     first.parentNode.insertBefore(first, $('share-card'));
+    // ...and the camera app right after it.
+    first.parentNode.insertBefore($('camera-app'), first.nextSibling);
   }
 
   async function loadReceivers() {
@@ -204,6 +222,7 @@ details#cam-settings summary { font-weight: 600; cursor: pointer; padding: 6px 0
       $('receiver-wrap').classList.toggle('hidden', data.receivers.length < 2);
       if (data.receivers.length) $('airplay-name').textContent = data.receivers[0].name;
       $('apk').classList.toggle('hidden', !data.android_app);
+      $('camera-apk').classList.toggle('hidden', !(data.camera_app && isAndroid));
       $('no-apk').classList.toggle('hidden', !!data.android_app);
       if (!data.receivers.length && !recorder) {
         $('start').disabled = true;
