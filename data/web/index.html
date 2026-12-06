@@ -46,6 +46,13 @@ code { background: var(--bg); padding: 1px 6px; border-radius: 6px; }
                padding: 10px; font-weight: 600; cursor: pointer; }
 .modes input { position: absolute; opacity: 0; pointer-events: none; }
 .modes label:has(input:checked) { border-color: var(--accent); }
+details#cam-settings { margin-top: 10px; }
+details#cam-settings summary { font-weight: 600; cursor: pointer; padding: 6px 0; }
+.ctl { margin: 8px 0; }
+.ctl label { margin: 4px 0; }
+.ctl input[type=range] { width: 100%; }
+.ctl .val { font-weight: 400; color: var(--muted, #888); }
+#cam-live:empty::before { content: "More controls (zoom, flashlight, focus, brightness, white balance) appear here once the camera is on, if this phone supports them."; color: var(--muted, #888); font-size: 14px; }
 </style>
 </head>
 <body>
@@ -65,6 +72,18 @@ code { background: var(--bg); padding: 1px 6px; border-radius: 6px; }
         <option value="environment">Back camera</option>
         <option value="user">Front camera (selfie)</option>
       </select>
+      <details id="cam-settings">
+        <summary>Camera settings</summary>
+        <div class="ctl">
+          <label for="fps">Frame rate</label>
+          <select id="fps">
+            <option value="30">30 fps</option>
+            <option value="60">60 fps (smoother, if the phone can)</option>
+            <option value="24">24 fps (film look, less data)</option>
+          </select>
+        </div>
+        <div id="cam-live"></div>
+      </details>
     </div>
     <div id="receiver-wrap">
       <label for="receiver">Cast to</label>
@@ -219,6 +238,8 @@ code { background: var(--bg); padding: 1px 6px; border-radius: 6px; }
     ws = null;
     $('preview').style.display = 'none';
     $('preview').srcObject = null;
+    $('preview').onclick = null;
+    $('cam-live').innerHTML = '';
     if (wakeLock) { try { wakeLock.release(); } catch (e) {} }
     wakeLock = null;
     $('start').classList.remove('hidden');
@@ -243,7 +264,7 @@ code { background: var(--bg); padding: 1px 6px; border-radius: 6px; }
       if (camera) {
         stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: { ideal: $('facing').value }, width: { ideal: Math.round(height * 16 / 9) },
-                   height: { ideal: height }, frameRate: { ideal: 30 } },
+                   height: { ideal: height }, frameRate: { ideal: parseInt($('fps').value, 10) || 30 } },
           audio: $('audio').checked ? { echoCancellation: true, noiseSuppression: true } : false,
         });
       } else stream = await navigator.mediaDevices.getDisplayMedia({
@@ -275,6 +296,7 @@ code { background: var(--bg); padding: 1px 6px; border-radius: 6px; }
     $('start').classList.add('hidden');
     $('stop').classList.remove('hidden');
     $('flip').classList.toggle('hidden', !camera);
+    if (camera) buildCameraControls();
     $('mode-wrap').style.pointerEvents = 'none';
     // Keep a phone's screen on while it sends its camera (it stops when the phone sleeps).
     if (camera && navigator.wakeLock) navigator.wakeLock.request('screen').then((l) => { wakeLock = l; }).catch(() => {});
@@ -310,10 +332,108 @@ code { background: var(--bg); padding: 1px 6px; border-radius: 6px; }
   }
 
   $('start').addEventListener('click', start);
+  // ---- Camera settings -------------------------------------------------------
+  // Frame rate is chosen before starting; the rest are live controls built from
+  // what this camera reports (MediaStreamTrack.getCapabilities), so phones only
+  // show what they support. Choices are remembered on this device.
+  const saved = (() => { try { return JSON.parse(localStorage.getItem('vcast-camera') || '{}'); } catch (e) { return {}; } })();
+  const save = () => { try { localStorage.setItem('vcast-camera', JSON.stringify(saved)); } catch (e) {} };
+  if (saved.fps) $('fps').value = saved.fps;
+  if (saved.facing) $('facing').value = saved.facing;
+  $('fps').addEventListener('change', () => { saved.fps = $('fps').value; save(); });
+  $('facing').addEventListener('change', () => { saved.facing = $('facing').value; save(); });
+
+  function videoTrack() { return stream && stream.getVideoTracks()[0]; }
+  function apply(constraints) {
+    const t = videoTrack();
+    if (!t) return Promise.resolve();
+    return t.applyConstraints({ advanced: [constraints] }).catch((e) => setStatus('Camera setting not applied: ' + e.message, 'err'));
+  }
+  function control(html) {
+    const div = document.createElement('div');
+    div.className = 'ctl';
+    div.innerHTML = html;
+    $('cam-live').appendChild(div);
+    return div;
+  }
+  function slider(key, label, cap, unit, extra) {
+    const value = saved[key] !== undefined ? Math.min(cap.max, Math.max(cap.min, saved[key])) : (extra && extra.initial);
+    const div = control('<label>' + label + ' <span class="val"></span></label>' +
+      '<input type="range" min="' + cap.min + '" max="' + cap.max + '" step="' + (cap.step || 0.1) + '">');
+    const input = div.querySelector('input'), val = div.querySelector('.val');
+    const show = () => { val.textContent = (+input.value).toFixed(cap.step >= 1 ? 0 : 1) + unit; };
+    input.value = value !== undefined ? value : (cap.min + cap.max) / 2;
+    show();
+    const set = () => {
+      show();
+      saved[key] = +input.value; save();
+      apply(Object.assign({}, extra && extra.with, { [key]: +input.value }));
+    };
+    input.addEventListener('input', set);
+    if (saved[key] !== undefined) set();
+  }
+
+  function buildCameraControls() {
+    $('cam-live').innerHTML = '';
+    const t = videoTrack();
+    if (!t || !t.getCapabilities) return;
+    const caps = t.getCapabilities();
+    const has = (k) => caps[k] !== undefined && (caps[k].max === undefined || caps[k].max > caps[k].min);
+
+    if (has('zoom')) slider('zoom', 'Zoom', caps.zoom, '×', { initial: caps.zoom.min });
+    if (caps.torch) {
+      const div = control('<label><input type="checkbox"> Flashlight</label>');
+      const box = div.querySelector('input');
+      box.addEventListener('change', () => apply({ torch: box.checked }));
+    }
+    if (Array.isArray(caps.focusMode) && caps.focusMode.length > 1) {
+      const modes = [['continuous', 'Auto focus'], ['single-shot', 'Tap the preview to focus'], ['manual', 'Locked']]
+        .filter(([m]) => caps.focusMode.includes(m));
+      const div = control('<label>Focus</label><select>' +
+        modes.map(([m, n]) => '<option value="' + m + '">' + n + '</option>').join('') + '</select>');
+      const sel = div.querySelector('select');
+      if (saved.focusMode && caps.focusMode.includes(saved.focusMode)) sel.value = saved.focusMode;
+      const set = () => { saved.focusMode = sel.value; save(); apply({ focusMode: sel.value }); };
+      sel.addEventListener('change', set);
+      if (saved.focusMode) set();
+    }
+    if (Array.isArray(caps.focusMode) && caps.focusMode.includes('manual') && has('focusDistance'))
+      slider('focusDistance', 'Focus distance (locks focus)', caps.focusDistance, '', { with: { focusMode: 'manual' } });
+    if (!has('exposureCompensation') && Array.isArray(caps.exposureMode) && caps.exposureMode.includes('manual') && has('exposureTime'))
+      slider('exposureTime', 'Shutter (manual exposure)', caps.exposureTime, '', { with: { exposureMode: 'manual' } });
+    if (has('exposureCompensation'))
+      slider('exposureCompensation', 'Brightness', caps.exposureCompensation, '', { initial: 0, with: { exposureMode: 'continuous' } });
+    if (Array.isArray(caps.whiteBalanceMode) && caps.whiteBalanceMode.includes('manual') && has('colorTemperature')) {
+      const presets = [['auto', 'Auto'], [5500, 'Daylight'], [6500, 'Cloudy'], [3200, 'Indoor (warm lights)'], [4000, 'Fluorescent']]
+        .filter(([k]) => k === 'auto' || (k >= caps.colorTemperature.min && k <= caps.colorTemperature.max));
+      const div = control('<label>White balance</label><select>' +
+        presets.map(([k, n]) => '<option value="' + k + '">' + n + '</option>').join('') + '</select>');
+      const sel = div.querySelector('select');
+      if (saved.whiteBalance) sel.value = saved.whiteBalance;
+      const set = () => {
+        saved.whiteBalance = sel.value; save();
+        apply(sel.value === 'auto' ? { whiteBalanceMode: 'continuous' } : { whiteBalanceMode: 'manual', colorTemperature: +sel.value });
+      };
+      sel.addEventListener('change', set);
+      if (saved.whiteBalance && saved.whiteBalance !== 'auto') set();
+    }
+    if (caps.pointsOfInterest !== undefined || (Array.isArray(caps.focusMode) && caps.focusMode.includes('single-shot'))) {
+      // Tap to focus / expose on that spot.
+      $('preview').onclick = (e) => {
+        const r = $('preview').getBoundingClientRect();
+        const point = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+        const c = { pointsOfInterest: [point] };
+        if (caps.focusMode && caps.focusMode.includes('single-shot')) c.focusMode = 'single-shot';
+        apply(c);
+      };
+    }
+  }
+
   $('stop').addEventListener('click', () => cleanup('Stopped sharing.'));
   $('flip').addEventListener('click', () => {
     // MediaRecorder can't change camera mid-stream: restart with the other one.
     $('facing').value = $('facing').value === 'user' ? 'environment' : 'user';
+    saved.facing = $('facing').value; save();
     cleanup('Switching camera...');
     start();
   });

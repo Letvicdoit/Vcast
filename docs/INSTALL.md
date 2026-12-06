@@ -176,6 +176,14 @@ Screen Receiver* source first (see above).
   **Start camera** and allow the camera and microphone. **Switch camera**
   changes between front and back. Keep the page open with the screen on while
   you film.
+  - **Camera settings** (tap to open): frame rate (24 / 30 / 60 fps) and
+    quality before you start.
+  - Once the camera is on, the controls this phone supports appear there:
+    zoom, flashlight, focus (auto, tap the preview to focus, or locked at a
+    distance), brightness or shutter, and white balance (daylight, cloudy,
+    indoor, fluorescent).
+  - The page remembers your choices on that phone. iPhones offer fewer of
+    these controls in the browser than Android phones do.
 - **Laptop webcam:** open the same address in a laptop browser, choose
   **📷 Camera** and press **Start camera**.
 
