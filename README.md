@@ -95,8 +95,12 @@ HTTP for the TV's Downloader app). See
    before the picture appears.
 5. Press **Stop** to stop casting.
 
-To watch on a device that is not a DLNA TV, press **Start link** and open the
-link it shows in VLC or Kodi (*Open Network Stream*).
+To watch in any web browser, open **Tools → Vcast: Share Program link** (or
+**Share link…** in the dock). Viewers on the same Wi-Fi open
+`http://<PC-IP>:8090/tv` or scan the QR code. **Create internet link** gives a
+`https://….trycloudflare.com/tv` address that works from anywhere. It uses
+Cloudflare's free quick tunnel (`cloudflared`, downloaded on first use), so no
+router setup is needed. VLC and Kodi can open `http://<PC-IP>:8090/stream.ts`.
 
 ### Settings
 

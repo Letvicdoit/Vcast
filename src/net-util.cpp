@@ -110,6 +110,19 @@ void socket_set_nosigpipe(vcast_socket_t s)
 #endif
 }
 
+void socket_no_inherit(vcast_socket_t s)
+{
+	if (s == VCAST_INVALID_SOCKET)
+		return;
+#ifdef _WIN32
+	SetHandleInformation(reinterpret_cast<HANDLE>(s), HANDLE_FLAG_INHERIT, 0);
+#else
+	int flags = fcntl(s, F_GETFD);
+	if (flags >= 0)
+		fcntl(s, F_SETFD, flags | FD_CLOEXEC);
+#endif
+}
+
 bool socket_send_all(vcast_socket_t s, const void *data, size_t size)
 {
 	const char *p = static_cast<const char *>(data);
@@ -163,6 +176,7 @@ vcast_socket_t tcp_connect(const std::string &host, uint16_t port, int timeout_m
 	}
 
 	vcast_socket_t s = socket(res->ai_family, res->ai_socktype, res->ai_protocol);
+	vcast::socket_no_inherit(s);
 	if (s == VCAST_INVALID_SOCKET) {
 		freeaddrinfo(res);
 		if (error)
@@ -264,6 +278,7 @@ std::vector<LocalInterface> local_interfaces()
 std::string local_ip_for(const std::string &remote_ip)
 {
 	vcast_socket_t s = socket(AF_INET, SOCK_DGRAM, 0);
+	vcast::socket_no_inherit(s);
 	if (s == VCAST_INVALID_SOCKET)
 		return std::string();
 

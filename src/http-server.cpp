@@ -140,6 +140,7 @@ bool HttpStreamServer::start(uint16_t port, int attempts, std::string *error)
 	for (int i = 0; i < std::max(attempts, 1); i++) {
 		uint16_t candidate = (uint16_t)(port + i);
 		vcast_socket_t s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+		vcast::socket_no_inherit(s);
 		if (s == VCAST_INVALID_SOCKET)
 			break;
 		int one = 1;
@@ -276,6 +277,7 @@ void HttpStreamServer::accept_loop()
 		sockaddr_in addr{};
 		socklen_t len = sizeof(addr);
 		vcast_socket_t s = accept(listen_sock_, reinterpret_cast<sockaddr *>(&addr), &len);
+		vcast::socket_no_inherit(s);
 		if (s == VCAST_INVALID_SOCKET)
 			continue;
 
@@ -345,12 +347,18 @@ void HttpStreamServer::handle_connection(vcast_socket_t sock, std::string peer)
 		return;
 	}
 
+	/* Viewers on the internet link arrive through cloudflared on this computer;
+	 * it says who the viewer really is. */
+	std::string remote = header_value(request, "Cf-Connecting-IP");
+	if (!remote.empty())
+		peer = remote + " (internet)";
 	obs_log(LOG_DEBUG, "%s %s from %s", method.c_str(), path.c_str(), peer.c_str());
 
 	std::string host = header_value(request, "Host");
 	if (host.empty())
 		host = primary_local_ip() + ":" + std::to_string(port_);
-	std::string stream_url = "http://" + host + kStreamPath;
+	std::string scheme = header_value(request, "X-Forwarded-Proto") == "https" ? "https://" : "http://";
+	std::string stream_url = scheme + host + kStreamPath;
 
 	if (path == kStreamPath || path == "/live.ts" || path == "/vcast.ts") {
 		bool dlna = !header_value(request, "getcontentFeatures.dlna.org").empty();

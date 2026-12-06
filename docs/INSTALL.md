@@ -304,7 +304,40 @@ says it can't play the video, it's too old for live video in the browser: use
 an HDMI cable, or plug a cheap Android TV / Google TV / Fire TV stick into the
 TV and install Vcast TV on it (above).
 
-## 6. No internet? Use a hotspot or an offline router
+## 6. Share the Program as a link (any browser, on Wi-Fi or over the internet)
+
+Anyone can watch the OBS Program in a web browser, on a phone, tablet, laptop
+or smart TV, with no app. Open the share window in one of these ways:
+- **Tools → Vcast: Share Program link**
+- right-click the preview → **Cast Program to** → **Share Program link…**
+- the **Share link…** button in the Vcast dock.
+
+Opening the window starts the link.
+
+**On the same Wi-Fi or hotspot.** Viewers open `http://<PC-IP>:8090/tv` (shown
+in the window) or scan its QR code with a phone camera. No internet is needed.
+Tick **Start the link when OBS starts** to make the link always available.
+VLC and Kodi can open the `/stream.ts` address shown under it.
+
+**Over the internet.** Press **Create internet link**. After a few seconds the
+window shows an address like `https://some-random-words.trycloudflare.com/tv`,
+with a QR code. Send it to viewers anywhere; it works on mobile data and any
+Wi-Fi.
+- It runs through Cloudflare's free *quick tunnel*, so there's no account,
+  router or port-forwarding setup. It also works on phone hotspots.
+- The first time, Vcast downloads Cloudflare's `cloudflared` tool (about 35 MB)
+  into the Vcast settings folder.
+- **Anyone who has the link can watch.** The address is random and changes each
+  time you create a link.
+- The link stops when you press **Stop internet link**, stop the link or close
+  OBS.
+- OBS sends a separate copy to each viewer. Each one uses about your Vcast video
+  bitrate (6 Mbps by default) of upload. For more viewers, or a slow
+  connection, lower the bitrate in Vcast settings (2500 kbps works well), or
+  stream to YouTube / Twitch instead.
+- Internet viewers see the picture about 1–3 seconds late.
+
+## 7. No internet? Use a hotspot or an offline router
 
 Vcast never needs the internet. Casting goes straight between devices on the
 same Wi‑Fi, so it works on a phone hotspot with mobile data off, a router

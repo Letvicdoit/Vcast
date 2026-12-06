@@ -59,6 +59,9 @@ void socket_close(vcast_socket_t s);
 void socket_shutdown(vcast_socket_t s);
 void socket_set_timeouts(vcast_socket_t s, int recv_ms, int send_ms);
 void socket_set_nosigpipe(vcast_socket_t s);
+/* Keeps programs Vcast starts (cloudflared) from inheriting the socket, which
+ * would hold ports and connections open after Vcast closes them. */
+void socket_no_inherit(vcast_socket_t s);
 
 /* Sends everything or fails. */
 bool socket_send_all(vcast_socket_t s, const void *data, size_t size);

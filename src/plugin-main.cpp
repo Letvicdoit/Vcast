@@ -17,10 +17,12 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 */
 
 #include "cast-manager.h"
+#include "internet-tunnel.h"
 #include "net-util.h"
 #include "vcast-output.h"
 #include "miracast/miracast-source.h"
 #include "receiver/receiver-source.h"
+#include "ui/share-dialog.h"
 #include "ui/vcast-dock.h"
 
 #include <obs-frontend-api.h>
@@ -45,7 +47,17 @@ MODULE_EXPORT const char *obs_module_name(void)
 
 static void frontend_event(enum obs_frontend_event event, void *)
 {
-	if (event == OBS_FRONTEND_EVENT_EXIT) {
+	if (event == OBS_FRONTEND_EVENT_FINISHED_LOADING) {
+		auto &manager = vcast::CastManager::instance();
+		if (manager.settings().auto_share && !manager.sharing()) {
+			std::string error;
+			if (manager.start_sharing(&error))
+				obs_log(LOG_INFO, "browser link started (Start the link when OBS starts)");
+			else
+				obs_log(LOG_WARNING, "could not start the browser link: %s", error.c_str());
+		}
+	} else if (event == OBS_FRONTEND_EVENT_EXIT) {
+		vcast::InternetTunnel::instance().stop();
 		/* Tell the TV to stop and free our output before OBS tears everything down. */
 		vcast::CastManager::instance().shutdown();
 	}
@@ -66,6 +78,9 @@ bool obs_module_load(void)
 	auto *main_window = static_cast<QMainWindow *>(obs_frontend_get_main_window());
 	auto *dock = new VcastDock(main_window);
 	obs_frontend_add_dock_by_id("vcast-dock", obs_module_text("Vcast.DockTitle"), dock);
+	obs_frontend_add_tools_menu_item(
+		obs_module_text("Vcast.Menu.Tools"),
+		[](void *) { showShareDialog(static_cast<QWidget *>(obs_frontend_get_main_window())); }, nullptr);
 
 	obs_frontend_add_event_callback(frontend_event, nullptr);
 

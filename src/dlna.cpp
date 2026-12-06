@@ -269,6 +269,7 @@ std::vector<DlnaDevice> dlna_discover(int timeout_ms, const std::string &unicast
 
 	auto open_socket = [&](const std::string &iface_ip) {
 		vcast_socket_t s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+		vcast::socket_no_inherit(s);
 		if (s == VCAST_INVALID_SOCKET)
 			return;
 		sockaddr_in local{};

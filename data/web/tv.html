@@ -82,10 +82,18 @@
     retryTimer = setTimeout(connect, 2000);
   }
 
+  function isLocal(host) {
+    return /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.|169\.254\.|\[)/.test(host) ||
+      host.indexOf('.') < 0 || /\.local$/.test(host);
+  }
+
   function connect() {
     stopPlayer();
     var url = '/stream.ts';
     if (window.mpegts && mpegts.getFeatureList && mpegts.getFeatureList().mseLivePlayback) {
+      // On the same Wi-Fi keep the delay very short; over the internet (the
+      // trycloudflare.com link) allow a bigger cushion so the picture doesn't stutter.
+      var lan = isLocal(location.hostname);
       player = mpegts.createPlayer({ type: 'mpegts', isLive: true, url: url }, {
         enableWorker: false,
         enableStashBuffer: false,      // hand data to the player as soon as it arrives
@@ -93,12 +101,12 @@
         lazyLoad: false,
         autoCleanupSourceBuffer: true,
         liveSync: true,                // play slightly faster when behind ...
-        liveSyncTargetLatency: 0.2,
-        liveSyncMaxLatency: 0.4,
+        liveSyncTargetLatency: lan ? 0.2 : 1.0,
+        liveSyncMaxLatency: lan ? 0.4 : 2.0,
         liveSyncPlaybackRate: 1.1,
         liveBufferLatencyChasing: true, // ... and jump ahead when far behind
-        liveBufferLatencyMaxLatency: 1.2,
-        liveBufferLatencyMinRemain: 0.2
+        liveBufferLatencyMaxLatency: lan ? 1.2 : 4.0,
+        liveBufferLatencyMinRemain: lan ? 0.2 : 1.0
       });
       player.attachMediaElement(video);
       player.on(mpegts.Events.ERROR, function () { retry('The stream stopped.'); });

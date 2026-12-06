@@ -18,6 +18,7 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 
 #include "vcast-dock.h"
 #include "settings-dialog.h"
+#include "share-dialog.h"
 #include "cast-manager.h"
 #include "miracast/miracast-source.h"
 #include "receiver/receiver-source.h"
@@ -164,6 +165,10 @@ VcastDock::VcastDock(QWidget *parent) : QWidget(parent)
 	settingsButton_ = new QPushButton(T("Vcast.Settings"), this);
 	clientsLabel_ = new QLabel(this);
 	bottomRow->addWidget(linkButton_);
+	auto *shareButton = new QPushButton(T("Vcast.ShareButton"), this);
+	shareButton->setToolTip(T("Vcast.ShareButton.Tip"));
+	bottomRow->addWidget(shareButton);
+	connect(shareButton, &QPushButton::clicked, this, [this]() { showShareDialog(this); });
 	bottomRow->addWidget(settingsButton_);
 	bottomRow->addStretch(1);
 	bottomRow->addWidget(clientsLabel_);
@@ -598,6 +603,9 @@ void VcastDock::fillCastMenu(QMenu *menu)
 		QAction *tvAction = menu->addAction(QString(T("Vcast.Menu.TvBrowser")).arg(tv));
 		connect(tvAction, &QAction::triggered, this, [tv]() { QApplication::clipboard()->setText(tv); });
 	}
+
+	QAction *shareAction = menu->addAction(T("Vcast.Menu.Share"));
+	connect(shareAction, &QAction::triggered, this, [this]() { showShareDialog(this); });
 
 	QAction *stopAction = menu->addAction(T("Vcast.Menu.StopAll"));
 	stopAction->setEnabled(!busy_ && (casting || manager.sharing()));

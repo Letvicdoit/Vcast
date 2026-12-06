@@ -71,6 +71,7 @@ void Settings::load()
 		resolution = Resolution::FillTv;
 	title = obs_data_get_string(data, "title");
 	last_device_location = obs_data_get_string(data, "last_device_location");
+	auto_share = obs_data_get_bool(data, "auto_share");
 	obs_data_release(data);
 
 	if (port < 1024 || port > 65000)
@@ -95,6 +96,7 @@ void Settings::save() const
 	obs_data_set_int(data, "settings_version", 2);
 	obs_data_set_string(data, "title", title.c_str());
 	obs_data_set_string(data, "last_device_location", last_device_location.c_str());
+	obs_data_set_bool(data, "auto_share", auto_share);
 	obs_data_save_json_safe(data, path.c_str(), "tmp", "bak");
 	obs_data_release(data);
 }

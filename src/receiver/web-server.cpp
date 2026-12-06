@@ -573,6 +573,7 @@ bool WebServer::start(uint16_t port, int attempts, const std::string &cert_dir, 
 
 	for (int i = 0; i < std::max(attempts, 1); i++) {
 		vcast_socket_t s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+		vcast::socket_no_inherit(s);
 		if (s == VCAST_INVALID_SOCKET)
 			break;
 		int one = 1;
@@ -653,6 +654,7 @@ void WebServer::accept_loop()
 		sockaddr_in addr{};
 		socklen_t len = sizeof(addr);
 		vcast_socket_t s = accept(listen_sock_, reinterpret_cast<sockaddr *>(&addr), &len);
+		vcast::socket_no_inherit(s);
 		if (s == VCAST_INVALID_SOCKET)
 			continue;
 		char ip[INET_ADDRSTRLEN] = {};

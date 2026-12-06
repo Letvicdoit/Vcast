@@ -1,3 +1,11 @@
+## What's new in 1.4.0
+
+- **Share the OBS Program as a link, on Wi-Fi or over the internet.** Open **Tools → Vcast: Share Program link** (also in the right-click Cast menu and the dock). Viewers open the link in any browser, on a phone, laptop, tablet or smart TV, with no app.
+  - **Same Wi-Fi / hotspot:** `http://<PC-IP>:8090/tv`, with a QR code to scan. Works with no internet. New option: *Start the link when OBS starts*.
+  - **Over the internet:** press **Create internet link** to get a `https://….trycloudflare.com/tv` address that works from anywhere, on mobile data too. It uses Cloudflare's free quick tunnel, so there's no account and no router or port-forwarding setup. Vcast downloads `cloudflared` (about 35 MB) the first time. Anyone with the link can watch; the address is random and ends when you stop it or close OBS. Each viewer uses about the Vcast bitrate of your upload, with 1–3 s of delay.
+- The browser player keeps the delay short on Wi-Fi (about 0.5 s) and uses a larger cushion over the internet so it doesn't stutter. It also plays on iPhone and iPad (iOS 17.1+).
+- Fixed: programs started by Vcast no longer keep its network ports open after Vcast closes them.
+
 ## What's new in 1.3.4
 
 - **Play OBS in a TV's web browser.** For TVs that OBS can't find or cast to, such as VIDAA TVs (Hisense, Polystar and others) with no DLNA / "content sharing" setting. Right-click the preview → **Cast Program to** → **Start link**, then open the address shown (`http://<PC-IP>:8090/tv`) in the TV's Browser app and press OK. The picture fills the screen, with about 0.5 s of delay. On the remote, OK switches sound on or off and left / right switches between fill and keep shape. It works with no internet too, and on any computer or phone browser.

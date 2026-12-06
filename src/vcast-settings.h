@@ -42,6 +42,8 @@ struct Settings {
 	Resolution resolution = Resolution::FillTv;
 	std::string title = "OBS Studio";
 	std::string last_device_location;
+	/* Start the browser link (http://<PC-IP>:8090/tv) when OBS starts. */
+	bool auto_share = false;
 
 	void load();
 	void save() const;

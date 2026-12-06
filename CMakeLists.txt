@@ -94,12 +94,23 @@ target_sources(
     src/miracast/miracast-source.cpp
     src/miracast/miracast-source.h
     src/plugin-main.cpp
+    src/internet-tunnel.cpp
+    src/internet-tunnel.h
+    src/third-party/qrcodegen/qrcodegen.cpp
+    src/third-party/qrcodegen/qrcodegen.hpp
     src/ui/settings-dialog.cpp
     src/ui/settings-dialog.h
+    src/ui/share-dialog.cpp
+    src/ui/share-dialog.h
     src/ui/vcast-dock.cpp
     src/ui/vcast-dock.h
 )
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE src)
+# Third-party QR code generator (MIT): built as is, without our warning flags.
+set_source_files_properties(
+  src/third-party/qrcodegen/qrcodegen.cpp
+  PROPERTIES COMPILE_OPTIONS "$<IF:$<CXX_COMPILER_ID:MSVC>,/w,-w>"
+)
 
 if(WIN32)
   target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
