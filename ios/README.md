@@ -1,19 +1,19 @@
-# Vcast Camera for iPhone and iPad
+# Vcam for iPhone and iPad
 
-Vcast Camera sends your iPhone's or iPad's camera and microphone live to OBS on your computer,
+Vcam sends your iPhone's or iPad's camera and microphone live to OBS on your computer,
 into a **Vcast Screen Receiver** source. It needs iOS 15 or later.
 
 ## 1. Get the app
 
-Download `vcast-camera.ipa` (from the GitHub release, or from the `vcast-camera-ios`
+Download `vcam.ipa` (from the GitHub release, or from the `vcam-ios`
 artifact of the "iOS Camera" workflow run).
 
 The IPA is **not signed**, so the App Store and a plain tap won't install it. Pick one way:
 
 - **Sideloadly** (Windows or Mac, free Apple ID): install Sideloadly, plug in the iPhone with a
-  cable, drag `vcast-camera.ipa` into Sideloadly, type your Apple ID and press Start.
+  cable, drag `vcam.ipa` into Sideloadly, type your Apple ID and press Start.
 - **AltStore** (Windows or Mac, free Apple ID): install AltServer on the computer and AltStore
-  on the iPhone, then in AltStore tap **+** and choose `vcast-camera.ipa`.
+  on the iPhone, then in AltStore tap **+** and choose `vcam.ipa`.
 - **Paid Apple Developer account**: sign the IPA with your own certificate (for example with
   Sideloadly's advanced options or Xcode) and it stays installed for a year.
 
@@ -27,14 +27,14 @@ tap your Apple ID and choose **Trust**. On iOS 16 and later also turn on **Setti
 When the app asks, allow:
 
 - **Local Network**: needed to find and reach OBS. If you said no, turn it on in
-  **Settings > Privacy & Security > Local Network > Vcast Camera**.
-- **Camera** and **Microphone**: in **Settings > Vcast Camera** if you said no.
+  **Settings > Privacy & Security > Local Network > Vcam**.
+- **Camera** and **Microphone**: in **Settings > Vcam** if you said no.
 
 ## 3. Send to OBS
 
 1. In OBS, add a source: **+** > **Vcast Screen Receiver**.
 2. Put the phone and the computer on the same network (see below).
-3. Open Vcast Camera, tap the receiver button at the bottom and pick your OBS. If it isn't
+3. Open Vcam, tap the receiver button at the bottom and pick your OBS. If it isn't
    listed, type the address shown in the receiver's properties in OBS (for example
    `192.168.1.20` or `192.168.1.20:48690`) under **Connect by address**.
 4. Press **Start**. Press **Stop** when you're done.
@@ -70,7 +70,7 @@ minute, then carries on by itself.
 
 ## Good to know
 
-- iOS stops the camera when the app goes to the background. Vcast Camera keeps the connection
+- iOS stops the camera when the app goes to the background. Vcam keeps the connection
   for about 25 seconds so the picture comes back if you return quickly; after that it stops
   and says so.
 - **Finding OBS automatically**: iOS only lets apps send network broadcasts with a special

@@ -176,7 +176,7 @@ final class CameraController: NSObject, AVCaptureVideoDataOutputSampleBufferDele
         }
         guard audioInput == nil else { return }
         guard AVCaptureDevice.authorizationStatus(for: .audio) == .authorized else {
-            message("Microphone not allowed. Enable it in Settings > Vcast Camera.")
+            message("Microphone not allowed. Enable it in Settings > Vcam.")
             return
         }
         let av = AVAudioSession.sharedInstance()

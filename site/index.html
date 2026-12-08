@@ -511,15 +511,15 @@ footer { padding: 60px 0 40px; }
         </div>
         <div class="plan" data-os="camera">
           <span class="rec" hidden>Recommended for you</span>
-          <h3>Vcast Camera · Android</h3><div class="req">Android 8+ phone</div>
-          <div class="file" data-file="camera">Vcast Camera<small>.apk · phone camera into OBS</small></div>
-          <a class="btn btn-dark btn-block" data-link="camera" href="https://github.com/abahvictor360-sketch/Vcast/releases/latest">Get Vcast Camera</a>
+          <h3>Vcam · Android</h3><div class="req">Android 8+ phone</div>
+          <div class="file" data-file="camera">Vcam<small>.apk · phone camera into OBS</small></div>
+          <a class="btn btn-dark btn-block" data-link="camera" href="https://github.com/abahvictor360-sketch/Vcast/releases/latest">Get Vcam</a>
           <ul><li>Camera + mic into OBS</li><li>ISO, white balance, grid, orientation</li><li>Wi‑Fi or hotspot, no internet</li></ul>
         </div>
         <div class="plan" data-os="camera-ios">
           <span class="rec" hidden>Recommended for you</span>
-          <h3>Vcast Camera · iPhone</h3><div class="req">iPhone / iPad, iOS 15+</div>
-          <div class="file" data-file="camera-ios">Vcast Camera<small>.ipa · install with Sideloadly or AltStore</small></div>
+          <h3>Vcam · iPhone</h3><div class="req">iPhone / iPad, iOS 15+</div>
+          <div class="file" data-file="camera-ios">Vcam<small>.ipa · install with Sideloadly or AltStore</small></div>
           <a class="btn btn-dark btn-block" data-link="camera-ios" href="https://github.com/abahvictor360-sketch/Vcast/releases/latest">Get it for iPhone</a>
           <ul><li>Same controls as Android</li><li><span>Not on the App Store: <a href="https://github.com/abahvictor360-sketch/Vcast/blob/HEAD/docs/CAMERA.md">how to install</a></span></li><li>Free Apple ID: reinstall every 7 days</li></ul>
         </div>
@@ -630,7 +630,7 @@ footer { padding: 60px 0 40px; }
             <li><b>Same Wi-Fi or hotspot:</b> viewers open <code>http://192.168.x.x:8090/tv</code> in any browser, or scan the QR code. No internet needed. Tick <i>Start the link when OBS starts</i> to keep it always on.</li>
             <li><b>Over the internet:</b> press <b>Create internet link</b>. Send the <code>https://….trycloudflare.com/tv</code> address (or its QR code) to anyone, anywhere; it works on mobile data too.</li>
           </ol>
-          <p class="note"><b>Phone camera:</b> install the <b>Vcast Camera</b> app (<a data-link="camera" href="https://github.com/abahvictor360-sketch/Vcast/releases/latest">Android <code>vcast-camera.apk</code></a>, <a data-link="camera-ios" href="https://github.com/abahvictor360-sketch/Vcast/releases/latest">iPhone <code>vcast-camera.ipa</code></a>) and press <b>Start</b>; it works on Wi‑Fi or a hotspot with no internet (<a href="https://github.com/abahvictor360-sketch/Vcast/blob/HEAD/docs/CAMERA.md">step-by-step guide with screenshots</a>). Or on any phone open the receiver address from the Vcast dock (<code>https://192.168.x.x:8443</code>) and press <b>Start camera</b>. The camera and microphone appear in OBS's Vcast Screen Receiver.</p>
+          <p class="note"><b>Phone camera:</b> install the <b>Vcam</b> app (<a data-link="camera" href="https://github.com/abahvictor360-sketch/Vcast/releases/latest">Android <code>vcam.apk</code></a>, <a data-link="camera-ios" href="https://github.com/abahvictor360-sketch/Vcast/releases/latest">iPhone <code>vcam.ipa</code></a>) and press <b>Start</b>; it works on Wi‑Fi or a hotspot with no internet (<a href="https://github.com/abahvictor360-sketch/Vcast/blob/HEAD/docs/CAMERA.md">step-by-step guide with screenshots</a>). Or on any phone open the receiver address from the Vcast dock (<code>https://192.168.x.x:8443</code>) and press <b>Start camera</b>. The camera and microphone appear in OBS's Vcast Screen Receiver.</p>
           <p class="note">The internet link uses Cloudflare's free tunnel: no account, no router setup. Anyone with the link can watch; it ends when you stop it or close OBS. Each viewer uses about 6 Mbps of your upload (lower the bitrate in Vcast settings for more viewers), with 1–3 s of delay.</p>
         </div></div>
       </div>
@@ -746,8 +746,8 @@ footer { padding: 60px 0 40px; }
         <a class="store" data-link="mac" href="https://github.com/abahvictor360-sketch/Vcast/releases/latest">⬇ macOS</a>
         <a class="store" data-link="android" href="https://github.com/abahvictor360-sketch/Vcast/releases/latest">⬇ Android</a>
         <a class="store" data-link="tv" href="https://github.com/abahvictor360-sketch/Vcast/releases/latest">⬇ Android TV</a>
-        <a class="store" data-link="camera" href="https://github.com/abahvictor360-sketch/Vcast/releases/latest">⬇ Vcast Camera (Android)</a>
-        <a class="store" data-link="camera-ios" href="https://github.com/abahvictor360-sketch/Vcast/releases/latest">⬇ Vcast Camera (iPhone)</a>
+        <a class="store" data-link="camera" href="https://github.com/abahvictor360-sketch/Vcast/releases/latest">⬇ Vcam (Android)</a>
+        <a class="store" data-link="camera-ios" href="https://github.com/abahvictor360-sketch/Vcast/releases/latest">⬇ Vcam (iPhone)</a>
       </div>
     </div>
     <div class="legal">
@@ -796,8 +796,8 @@ footer { padding: 60px 0 40px; }
     linux: /x86_64-linux-gnu\.deb$/i,
     android: /vcast-android.*\.apk$/i,
     tv: /vcast-tv.*\.apk$/i,
-    camera: /vcast-camera.*\.apk$/i,
-    'camera-ios': /vcast-camera.*\.ipa$/i,
+    camera: /(vcam|vcast-camera).*\.apk$/i,
+    'camera-ios': /(vcam|vcast-camera).*\.ipa$/i,
   };
   fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } })
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))

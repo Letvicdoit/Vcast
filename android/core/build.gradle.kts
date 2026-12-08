@@ -3,7 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// Code shared by the Vcast phone app (screen casting) and Vcast Camera: the Vcast protocol,
+// Code shared by the Vcast phone app (screen casting) and Vcam: the Vcast protocol,
 // receiver discovery / connection, and the H.264 + AAC encoders. Packages keep their
 // com.vcast.sender.* names.
 android {

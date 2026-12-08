@@ -108,10 +108,10 @@ details#cam-settings summary { font-weight: 600; cursor: pointer; padding: 6px 0
 
   <section class="card" id="camera-app">
     <h2>📷 Phone camera</h2>
-    <p id="camera-android" class="hidden">Install the free <b>Vcast Camera</b> app, open it, pick this OBS and press Start. It sends the camera and microphone, with zoom, flashlight, focus and more.</p>
-    <a class="button hidden" id="camera-apk" href="/camera">Download Vcast Camera (APK)</a>
-    <p id="camera-ios" class="hidden">Get the <b>Vcast Camera</b> iPhone app (<code>vcast-camera.ipa</code> on the Vcast releases page; install it from a computer with Sideloadly or AltStore). No app yet? Use <b>Start camera</b> above.</p>
-    <p id="camera-other" class="sub hidden">On a phone, use the Vcast Camera app (Android or iPhone) to send its camera to OBS.</p>
+    <p id="camera-android" class="hidden">Install the free <b>Vcam</b> app, open it, pick this OBS and press Start. It sends the camera and microphone, with zoom, flashlight, focus and more.</p>
+    <a class="button hidden" id="camera-apk" href="/camera">Download Vcam (APK)</a>
+    <p id="camera-ios" class="hidden">Get the <b>Vcam</b> iPhone app (<code>vcam.ipa</code> on the Vcast releases page; install it from a computer with Sideloadly or AltStore). No app yet? Use <b>Start camera</b> above.</p>
+    <p id="camera-other" class="sub hidden">On a phone, use the Vcam app (Android or iPhone) to send its camera to OBS.</p>
   </section>
 
   <section class="card hidden" id="unsupported">
@@ -182,7 +182,7 @@ details#cam-settings summary { font-weight: 600; cursor: pointer; padding: 6px 0
   $('camera-ios').classList.toggle('hidden', !isIos);
   $('camera-other').classList.toggle('hidden', isAndroid || isIos);
   if (isAndroid) {
-    // Android phones send their camera with the Vcast Camera app, not the browser.
+    // Android phones send their camera with the Vcam app, not the browser.
     $('share-card').classList.add('hidden');
   } else if (!screenOk) {
     $('mode-wrap').classList.add('hidden');

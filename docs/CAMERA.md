@@ -1,19 +1,19 @@
-# Vcast Camera: use your phone as a camera in OBS
+# Vcam: use your phone as a camera in OBS
 
-Vcast Camera sends your phone's camera and microphone live into OBS. It works on
+Vcam sends your phone's camera and microphone live into OBS. It works on
 **Android** and **iPhone/iPad**, over a Wi‑Fi router or a phone hotspot, with or without
 internet.
 
 ```
-Phone (Vcast Camera app)  ──Wi‑Fi or hotspot──▶  OBS (Vcast plugin) → "Vcast Screen Receiver" source
+Phone (Vcam app)  ──Wi‑Fi or hotspot──▶  OBS (Vcast plugin) → "Vcast Screen Receiver" source
 ```
 
 You need:
 
 - **On the computer:** OBS Studio with the Vcast plugin installed (see [INSTALL.md](INSTALL.md)).
-- **On the phone:** the Vcast Camera app.
-  - Android: `vcast-camera.apk`.
-  - iPhone/iPad: `vcast-camera.ipa`.
+- **On the phone:** the Vcam app.
+  - Android: `vcam.apk`.
+  - iPhone/iPad: `vcam.ipa`.
   - Both are on the [releases page](https://github.com/abahvictor360-sketch/Vcast/releases/latest).
 
 > The screenshots below were taken from the real OBS plugin and the real Android app layout.
@@ -65,14 +65,14 @@ If the computer has a firewall (Windows asks the first time OBS uses the network
 
 **Android**
 
-- Download `vcast-camera.apk` from the releases page on the phone, or open the
+- Download `vcam.apk` from the releases page on the phone, or open the
   `https://<PC-IP>:8443/camera` link shown in the OBS source properties. That second way works
   with no internet. Accept the certificate warning to continue.
 - Open the downloaded file and allow **Install unknown apps** for your browser when asked.
 
 **iPhone / iPad**
 
-- The app is not on the App Store. Install `vcast-camera.ipa` with **Sideloadly** or
+- The app is not on the App Store. Install `vcam.ipa` with **Sideloadly** or
   **AltStore** using your Apple ID.
 - With a free Apple ID the app must be reinstalled every 7 days. Your settings are kept.
 - The first time, go to **Settings → General → VPN & Device Management**, tap your Apple ID
@@ -85,9 +85,9 @@ When the app opens the first time, allow **Camera** and **Microphone**. On iPhon
 
 ## Step 4: Pick the receiver and start
 
-1. Open **Vcast Camera**. The camera preview fills the screen.
+1. Open **Vcam**. The camera preview fills the screen.
 
-   ![Vcast Camera main screen](images/camera/android-01-main.png)
+   ![Vcam main screen](images/camera/android-01-main.png)
 
    - **Top bar, left to right:** receiver button, orientation (Auto / Portrait /
      Landscape), grid lines, flashlight, settings.
@@ -144,7 +144,7 @@ the app remembers them.
 
 Turn the phone sideways for a landscape shot:
 
-![Vcast Camera in landscape](images/camera/android-07-landscape.png)
+![Vcam in landscape](images/camera/android-07-landscape.png)
 
 The iPhone app has the same controls: receiver button, Start/Stop, front/back, microphone,
 grid lines, orientation, zoom, focus, exposure, white balance, ISO and shutter.
@@ -167,7 +167,7 @@ use Vcast's **Share Program link** or casting. See [INSTALL.md](INSTALL.md).
 
 | Problem | Fix |
 |---|---|
-| The receiver is not listed | Check that both devices are on the same network. Tap **Enter address…** and type the address from the OBS source properties. On iPhone, check **Settings → Privacy & Security → Local Network → Vcast Camera**. |
+| The receiver is not listed | Check that both devices are on the same network. Tap **Enter address…** and type the address from the OBS source properties. On iPhone, check **Settings → Privacy & Security → Local Network → Vcam**. |
 | Picked the receiver but it does not connect | Allow OBS through the computer's firewall on private networks. Check that **Accept the Vcast apps** is ticked in the source. |
 | Picture stutters | Set **Video bitrate** to 4 Mbit/s or **Resolution** to 720p, and move closer to the router or hotspot. |
 | No sound | Turn on the 🎤 button. Check the source isn't muted in OBS's Audio Mixer. |
@@ -176,4 +176,4 @@ use Vcast's **Share Program link** or casting. See [INSTALL.md](INSTALL.md).
 
 ---
 
-Vcast and Vcast Camera are developed by Victor Abah.
+Vcast and Vcam are developed by Victor Abah.

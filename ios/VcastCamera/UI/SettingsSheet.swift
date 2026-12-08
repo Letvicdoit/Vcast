@@ -131,7 +131,7 @@ struct SettingsSheet: View {
                         Spacer()
                         Text(AppModel.appVersion).foregroundColor(.secondary)
                     }
-                    Text("Vcast Camera · developed by Victor Abah")
+                    Text("Vcam · developed by Victor Abah")
                         .font(.footnote).foregroundColor(.secondary)
                 }
             }

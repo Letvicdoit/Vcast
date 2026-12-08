@@ -128,10 +128,10 @@ final class AppModel: ObservableObject {
             guard let self = self else { return }
             self.cameraAllowed = cam
             if !cam {
-                self.setStatus("Camera not allowed. Enable it in Settings > Vcast Camera.", error: true)
+                self.setStatus("Camera not allowed. Enable it in Settings > Vcam.", error: true)
             }
             if self.settings.mic && !mic {
-                self.setStatus("Microphone not allowed; sending video only. Enable it in Settings > Vcast Camera.", error: true)
+                self.setStatus("Microphone not allowed; sending video only. Enable it in Settings > Vcam.", error: true)
             }
             self.camera.start(settings: self.settings, rotation: self.rotation)
         }
@@ -198,7 +198,7 @@ final class AppModel: ObservableObject {
     func start() {
         guard state == .idle else { return }
         guard cameraAllowed else {
-            setStatus("Camera not allowed. Enable it in Settings > Vcast Camera.", error: true)
+            setStatus("Camera not allowed. Enable it in Settings > Vcam.", error: true)
             return
         }
         guard let target = selected else {

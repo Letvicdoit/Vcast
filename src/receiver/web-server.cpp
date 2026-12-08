@@ -716,8 +716,8 @@ void WebServer::handle_plain_http(vcast_socket_t sock, const std::string &peer)
 		return;
 
 	static const char *const kDownloads[] = {
-		"/tv",     "/tv/",     "/vcast-tv.apk",    "/android", "/vcast-android.apk",
-		"/camera", "/camera/", "/vcast-camera.apk"};
+		"/tv",     "/tv/",     "/vcast-tv.apk", "/android",  "/vcast-android.apk",
+		"/camera", "/camera/", "/vcam",         "/vcam.apk", "/vcast-camera.apk"};
 	bool download = false;
 	for (const char *path : kDownloads)
 		download = download || req.path == path;

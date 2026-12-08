@@ -83,7 +83,7 @@ jobs:
             mv "${apk}" "${root_dir}"
           done
           # The iPhone camera app (unsigned, for sideloading).
-          for ipa in vcast-camera-ios/*.ipa; do
+          for ipa in vcam-ios/*.ipa; do
             mv "${ipa}" "${root_dir}"
           done
 

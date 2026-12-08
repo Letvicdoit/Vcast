@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.vcast.sender.net.Receiver
 
-/** Vcast Camera settings, shared by the camera screen and [CameraService]. */
+/** Vcam settings, shared by the camera screen and [CameraService]. */
 object Prefs {
     private const val FILE = "vcast-camera"
     private const val QUALITY = "quality"

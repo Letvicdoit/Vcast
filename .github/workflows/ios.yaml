@@ -1,5 +1,5 @@
 name: iOS Camera
-run-name: ${{ github.ref_name }} Vcast Camera iOS build
+run-name: ${{ github.ref_name }} Vcam iOS build
 on:
   push:
     paths:
@@ -15,10 +15,10 @@ permissions:
   contents: read
 jobs:
   ios:
-    name: Build Vcast Camera IPA 📱
+    name: Build Vcam IPA 📱
     runs-on: macos-15
     outputs:
-      artifactName: vcast-camera-ios
+      artifactName: vcam-ios
     defaults:
       run:
         shell: bash
@@ -89,21 +89,21 @@ jobs:
           rm -rf "${RUNNER_TEMP}/ipa"
           mkdir -p "${RUNNER_TEMP}/ipa/Payload"
           cp -R "${app}" "${RUNNER_TEMP}/ipa/Payload/"
-          (cd "${RUNNER_TEMP}/ipa" && zip -qry vcast-camera.ipa Payload)
-          ls -l "${RUNNER_TEMP}/ipa/vcast-camera.ipa"
+          (cd "${RUNNER_TEMP}/ipa" && zip -qry vcam.ipa Payload)
+          ls -l "${RUNNER_TEMP}/ipa/vcam.ipa"
 
       - name: Upload IPA 📡
         uses: actions/upload-artifact@v4.6.2
         with:
-          name: vcast-camera-ios
-          path: ${{ runner.temp }}/ipa/vcast-camera.ipa
+          name: vcam-ios
+          path: ${{ runner.temp }}/ipa/vcam.ipa
           if-no-files-found: error
 
       - name: Upload logs 📋
         if: always()
         uses: actions/upload-artifact@v4.6.2
         with:
-          name: vcast-camera-ios-logs
+          name: vcam-ios-logs
           path: |
             ${{ runner.temp }}/test.log
             ${{ runner.temp }}/build.log

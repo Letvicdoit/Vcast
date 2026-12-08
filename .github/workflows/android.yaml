@@ -75,9 +75,9 @@ jobs:
           mkdir -p "${RUNNER_TEMP}/apk"
           cp app/build/outputs/apk/release/app-release.apk "${RUNNER_TEMP}/apk/vcast-android.apk"
           cp tv/build/outputs/apk/release/tv-release.apk "${RUNNER_TEMP}/apk/vcast-tv.apk"
-          cp camera/build/outputs/apk/release/camera-release.apk "${RUNNER_TEMP}/apk/vcast-camera.apk"
+          cp camera/build/outputs/apk/release/camera-release.apk "${RUNNER_TEMP}/apk/vcam.apk"
           apksigner="$(ls -d "${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"/build-tools/*/apksigner | sort -V | tail -1)"
-          for apk in vcast-android.apk vcast-tv.apk vcast-camera.apk; do
+          for apk in vcast-android.apk vcast-tv.apk vcam.apk; do
             "${apksigner}" verify --print-certs "${RUNNER_TEMP}/apk/${apk}"
           done
           ls -l "${RUNNER_TEMP}/apk"
@@ -89,7 +89,7 @@ jobs:
           path: |
             ${{ runner.temp }}/apk/vcast-android.apk
             ${{ runner.temp }}/apk/vcast-tv.apk
-            ${{ runner.temp }}/apk/vcast-camera.apk
+            ${{ runner.temp }}/apk/vcam.apk
           if-no-files-found: error
 
       - name: Upload reports 📋

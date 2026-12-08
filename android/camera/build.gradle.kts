@@ -3,7 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// Vcast Camera: sends a phone camera + microphone to the OBS Vcast receiver.
+// Vcam: sends a phone camera + microphone to the OBS Vcast receiver.
 // Signed exactly like the phone app (see app/build.gradle.kts): a private keystore can be
 // supplied through the environment (CI secrets); without one, debug and release builds use
 // the debug keystore committed at app/debug.keystore.

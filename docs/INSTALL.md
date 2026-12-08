@@ -102,7 +102,7 @@ Output (Scaled) Resolution → 1920x1080**.
 | --- | --- |
 | **iPhone / iPad** | Open **Control Center** → **Screen Mirroring** → pick **Vcast (your computer name)** |
 | **Mac** | Menu bar **Control Center** → **Screen Mirroring** → **Vcast (…)** |
-| **Android** | Install the **Vcast** app (see below), open it, tap your OBS computer, then **Cast screen → Start now**. For the phone's camera use the separate **Vcast Camera** app |
+| **Android** | Install the **Vcast** app (see below), open it, tap your OBS computer, then **Cast screen → Start now**. For the phone's camera use the separate **Vcam** app |
 | **Windows laptop, Chromebook, Linux, Mac** | In Chrome, Edge, Firefox or Safari open the address shown in the dock, e.g. `https://192.168.1.20:8443`, and press **Share screen** |
 
 **Laptop browsers warn about the certificate.** Vcast uses a private
@@ -166,8 +166,8 @@ Any phone can send its **camera** to OBS as a live camera source, with its
 microphone, over the same Wi‑Fi or hotspot (no internet needed). Add a *Vcast
 Screen Receiver* source first (see above).
 
-- **Android: the Vcast Camera app.** Install **Vcast Camera**
-  (`vcast-camera.apk` from the release, or open `https://<PC-IP>:8443/camera`
+- **Android: the Vcam app.** Install **Vcam**
+  (`vcam.apk` from the release, or open `https://<PC-IP>:8443/camera`
   on the phone). Open it, tap the receiver button and pick your OBS (or type
   its address), then press **Start**. Allow the camera and microphone the
   first time. The preview fills the screen before and while you send.
@@ -182,7 +182,7 @@ Screen Receiver* source first (see above).
     remembers your choices.
   - It keeps sending with the screen off (a notification has Stop and Switch
     camera).
-- **iPhone and iPad: the Vcast Camera app.** Install `vcast-camera.ipa` from
+- **iPhone and iPad: the Vcam app.** Install `vcam.ipa` from
   the release with Sideloadly or AltStore (it is not on the App Store; with a
   free Apple ID it must be reinstalled every 7 days). It has the same
   controls: grid lines, orientation, zoom, focus, exposure, white balance,

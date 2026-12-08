@@ -157,7 +157,7 @@ struct ContentView: View {
                 }
             }
 
-            Text("Vcast Camera · developed by Victor Abah")
+            Text("Vcam · developed by Victor Abah")
                 .font(.caption2)
                 .foregroundColor(.white.opacity(0.6))
         }

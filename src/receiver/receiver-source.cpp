@@ -473,7 +473,7 @@ HttpReply ReceiverHub::handle_http(const HttpRequest &req)
 				"\",\"busy\":\"" + json_escape(r->current_sender()) + "\"}";
 		}
 		char *apk = obs_module_file("android/vcast-android.apk");
-		char *camera = obs_module_file("android/vcast-camera.apk");
+		char *camera = obs_module_file("android/vcam.apk");
 		json += std::string("],\"android_app\":") + (apk ? "true" : "false") +
 			",\"camera_app\":" + (camera ? "true" : "false") + "}";
 		bfree(apk);
@@ -485,9 +485,10 @@ HttpReply ReceiverHub::handle_http(const HttpRequest &req)
 	/* The phone, camera and TV apps ship inside the plugin, so devices can install
 	 * them from OBS without internet (the web server also answers these over plain HTTP). */
 	bool tv = req.path == "/tv" || req.path == "/tv/" || req.path == "/vcast-tv.apk";
-	bool camera = req.path == "/camera" || req.path == "/camera/" || req.path == "/vcast-camera.apk";
+	bool camera = req.path == "/camera" || req.path == "/camera/" || req.path == "/vcam" ||
+		      req.path == "/vcam.apk" || req.path == "/vcast-camera.apk";
 	if (tv || camera || req.path == "/android" || req.path == "/vcast-android.apk") {
-		const char *file_name = tv ? "vcast-tv.apk" : camera ? "vcast-camera.apk" : "vcast-android.apk";
+		const char *file_name = tv ? "vcast-tv.apk" : camera ? "vcam.apk" : "vcast-android.apk";
 		char *apk = obs_module_file((std::string("android/") + file_name).c_str());
 		if (apk) {
 			std::ifstream f(apk, std::ios::binary);
@@ -504,7 +505,7 @@ HttpReply ReceiverHub::handle_http(const HttpRequest &req)
 		reply.content_type = "text/html; charset=utf-8";
 		reply.body = std::string("<!doctype html><meta name=viewport content='width=device-width'><p>") +
 			     (tv       ? "The Vcast TV app"
-			      : camera ? "The Vcast Camera app"
+			      : camera ? "The Vcam app"
 				       : "The Android app") +
 			     " is not bundled with this build. Download it from the Vcast releases page.";
 		return reply;
@@ -679,7 +680,7 @@ obs_properties_t *receiver_properties(void *ptr)
 			   obs_module_text("Vcast.Receiver.Help.Android") + "\n    " +
 			   (web.empty() ? std::string("-") : web + "android");
 
-	/* Vcast Camera apps (Android / iPhone): they list the receiver name, or connect by address. */
+	/* Vcam apps (Android / iPhone): they list the receiver name, or connect by address. */
 	std::string host;
 	if (!web.empty()) {
 		size_t start = web.find("://");

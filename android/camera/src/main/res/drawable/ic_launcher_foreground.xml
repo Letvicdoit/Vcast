@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Vcast Camera: a camera with the Vcast cast waves. -->
+<!-- Vcam: a camera with the Vcast cast waves. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
