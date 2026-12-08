@@ -164,7 +164,8 @@ enum VcastProtocol {
     /// Parses the receiver's handshake line (with or without the trailing newline).
     static func parseHandshakeLine(_ line: String) -> HandshakeResult {
         var l = line
-        while l.hasSuffix("\n") || l.hasSuffix("\r") { l.removeLast() }
+        // "\r\n" is a single Character in Swift.
+        while let c = l.last, c == "\n" || c == "\r" || c == "\r\n" { l.removeLast() }
         if l == "VCAST/1 OK" { return .ok(receiverName: "") }
         if l.hasPrefix("VCAST/1 OK ") { return .ok(receiverName: String(l.dropFirst(11))) }
         if l == "VCAST/1 ERR" { return .err(reason: "refused") }
