@@ -60,6 +60,8 @@ set(
   src/cast-manager.cpp
   src/cast-manager.h
   src/dlna.cpp
+  src/obs-link.cpp
+  src/obs-link.h
   src/dlna.h
   src/http-client.cpp
   src/http-client.h

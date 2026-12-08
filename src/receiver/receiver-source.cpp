@@ -835,6 +835,20 @@ std::string vcast_receiver_web_url()
 	return "https://" + vcast::primary_local_ip() + ":" + std::to_string(port) + "/";
 }
 
+std::vector<uint16_t> vcast_receiver_app_ports()
+{
+	std::vector<uint16_t> ports;
+	for (auto &r : vcast::ReceiverHub::get().list())
+		if (r->app_port() != 0)
+			ports.push_back(r->app_port());
+	return ports;
+}
+
+std::string vcast_computer_name()
+{
+	return vcast::computer_name();
+}
+
 std::string vcast_receiver_default_name()
 {
 	return "Vcast (" + vcast::computer_name() + ")";

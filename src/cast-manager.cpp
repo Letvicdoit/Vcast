@@ -19,6 +19,7 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 #include "cast-manager.h"
 #include "http-server.h"
 #include "net-util.h"
+#include "obs-link.h"
 #include "vcast-output.h"
 
 #include <obs-module.h>
@@ -218,15 +219,26 @@ bool same_device(const DlnaDevice &a, const DlnaDevice &b)
 
 bool CastManager::cast_to(const DlnaDevice &device, std::string *error)
 {
-	std::string url = stream_url(device.ip);
-	if (url.empty()) {
-		if (error)
-			*error = obs_module_text("Vcast.Error.NotSharing");
-		return false;
-	}
+	if (device.vcast_port) {
+		/* Another OBS: push the Program into its Vcast receiver. */
+		if (!sharing()) {
+			if (error)
+				*error = obs_module_text("Vcast.Error.NotSharing");
+			return false;
+		}
+		if (!ObsLinks::instance().add(device, error))
+			return false;
+	} else {
+		std::string url = stream_url(device.ip);
+		if (url.empty()) {
+			if (error)
+				*error = obs_module_text("Vcast.Error.NotSharing");
+			return false;
+		}
 
-	if (!dlna_play(device, url, settings_.title, error))
-		return false;
+		if (!dlna_play(device, url, settings_.title, error))
+			return false;
+	}
 
 	std::lock_guard<std::mutex> lock(device_mutex_);
 	for (auto &d : devices_) {
@@ -247,6 +259,10 @@ void CastManager::stop_cast()
 		devices.swap(devices_);
 	}
 	for (const auto &device : devices) {
+		if (device.vcast_port) {
+			ObsLinks::instance().remove(device);
+			continue;
+		}
 		std::string error;
 		if (!dlna_stop(device, &error))
 			obs_log(LOG_WARNING, "Could not stop '%s': %s", device.name.c_str(), error.c_str());
@@ -262,6 +278,10 @@ void CastManager::stop_cast(const DlnaDevice &device)
 		if (it == devices_.end())
 			return;
 		devices_.erase(it);
+	}
+	if (device.vcast_port) {
+		ObsLinks::instance().remove(device);
+		return;
 	}
 	std::string error;
 	if (!dlna_stop(device, &error))

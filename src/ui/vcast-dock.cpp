@@ -20,6 +20,7 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 #include "settings-dialog.h"
 #include "share-dialog.h"
 #include "cast-manager.h"
+#include "obs-link.h"
 #include "miracast/miracast-source.h"
 #include "receiver/receiver-source.h"
 
@@ -51,6 +52,7 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 
 #include <cstring>
 #include <memory>
+#include <thread>
 
 using vcast::CastManager;
 using vcast::DlnaDevice;
@@ -284,14 +286,19 @@ void VcastDock::search()
 	std::string last = CastManager::instance().settings().last_device_location;
 	runAsync(
 		[found, last]() {
+			/* Other OBS (Vcast receivers) are asked while the TVs answer. */
+			std::vector<DlnaDevice> obs;
+			std::thread obs_search([&obs]() { obs = vcast::obs_receivers_discover(1500); });
 			*found = vcast::dlna_discover(4000);
+			obs_search.join();
 			/* Remember the last TV even if it ignored the multicast search. */
-			bool have_last = last.empty();
+			bool have_last = last.empty() || last.rfind("vcast://", 0) == 0;
 			for (auto &d : *found)
 				have_last = have_last || d.location == last;
 			DlnaDevice device;
 			if (!have_last && vcast::dlna_describe(last, device, nullptr))
 				found->push_back(device);
+			found->insert(found->end(), obs.begin(), obs.end());
 		},
 		[this, found]() {
 			setDevices(*found);
@@ -322,7 +329,13 @@ void VcastDock::addByAddress()
 				if (vcast::dlna_describe(input, device, error.get()))
 					found->push_back(device);
 			} else {
-				*found = vcast::dlna_discover(3000, input);
+				/* "ip:port" is another OBS's receiver; a bare IP may be a TV or an OBS. */
+				bool has_port = input.find(':') != std::string::npos;
+				if (!has_port)
+					*found = vcast::dlna_discover(3000, input);
+				DlnaDevice obs;
+				if (found->empty() && vcast::obs_receiver_from_address(input, obs))
+					found->push_back(obs);
 				if (found->empty())
 					*error = "no media renderer answered at " + input;
 			}

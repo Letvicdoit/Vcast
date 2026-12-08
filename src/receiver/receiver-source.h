@@ -20,6 +20,7 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 
 #include <cstdint>
 #include <string>
+#include <vector>
 
 #include <obs.h>
 
@@ -47,6 +48,12 @@ std::string vcast_receiver_web_url();
  * adjustments are kept. Returns the number of items changed. UI thread only.
  */
 int vcast_receiver_fit_to_screen(obs_source_t *only, bool only_new);
+
+/* TCP ports of this OBS's receivers that accept the Vcast apps (to skip our own in discovery). */
+std::vector<uint16_t> vcast_receiver_app_ports();
+
+/* This computer's name, as shown in receiver names. */
+std::string vcast_computer_name();
 
 /* Name of the default receiver ("Vcast (<computer name>)"). */
 std::string vcast_receiver_default_name();

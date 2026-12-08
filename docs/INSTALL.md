@@ -258,7 +258,7 @@ Tips:
 - **Settings → System → Projecting to this PC** controls who may connect.
   *Available everywhere on secure networks* works best.
 
-## 5. Show OBS on a TV
+## 5. Show OBS on a TV (or another OBS)
 
 **Right-click the OBS screen.** Right-click the big preview in the middle of
 OBS (in Studio Mode, the **Program** screen on the right) and open **Cast
@@ -280,6 +280,38 @@ The same controls are in the **Vcast** dock (**Docks → Vcast**): select a TV
 The TV must be on the same network and support DLNA / "screen share" / "media
 renderer". Most Samsung, LG, Sony, Philips, Panasonic, Hisense and TCL smart
 TVs do. TVs buffer for 2–5 seconds before the picture appears.
+
+### Send the Program to another OBS (OBS to OBS)
+
+Vcast can send one OBS's Program into another OBS. The second OBS can be on another
+computer, or on the same one. It works on the same Wi‑Fi, a wired network, or a phone
+hotspot, and **no internet is needed**. Uses: a second streaming or recording PC, a
+backup recorder, a remote studio feed, or a "screen" scene in a bigger show.
+
+1. **On the receiving OBS**, add a **Vcast Screen Receiver** source (**+** under
+   Sources). Give it a clear **Receiver name** in its properties, e.g. `Studio B`.
+2. **On the sending OBS**, open the **Vcast** dock (**Docks → Vcast**) and press
+   **Search for TVs / OBS**. The other OBS appears with **(OBS)** after its name, e.g.
+   *Studio B (OBS) - 192.168.1.50*. It is also listed when you right-click the preview
+   → **Cast Program to**.
+3. Select it and press **Cast**. The receiving OBS shows the Program, with its sound,
+   about half a second behind.
+
+![The sending OBS lists the other OBS](images/obs-to-obs/sender-dock.png)
+
+![The receiving OBS shows the Program](images/obs-to-obs/receiver-obs.png)
+
+- **Not listed?** Use **Add by IP...** and type the receiver's address with its port.
+  It is shown in the receiver's properties under *Phone camera*, e.g.
+  `192.168.1.50:48690`. Allow OBS through the receiving computer's firewall on private
+  networks.
+- **Several OBS at once:** select more than one (Ctrl+click), or cast again to add
+  another. TVs and OBS can be mixed.
+- If the network drops or the other OBS restarts its source, the sender reconnects by
+  itself every 2 seconds. **Stop** ends the feed.
+- The Program is sent at the Vcast settings' size and bitrate (Vcast dock →
+  **Settings**). The receiving OBS fits it to its canvas.
+- An OBS never lists its own receivers, so it can't send its Program into itself.
 
 ### Vcast TV for Android TV, Google TV and Fire TV
 

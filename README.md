@@ -37,6 +37,11 @@ source's properties. Video and sound both come through. If a new device starts c
 replaces the current one, like a TV. Add more receiver sources to show
 several devices at once.
 
+**OBS to OBS:** add a Vcast Screen Receiver in the second OBS. The first OBS finds it in
+the Vcast dock (**Search for TVs / OBS**, listed as *(OBS)*) and **Cast** sends its
+Program with sound, about 0.5 s behind, over Wi‑Fi, a wired network or a hotspot, with no
+internet needed. See [docs/INSTALL.md](docs/INSTALL.md).
+
 **Send: show OBS on a smart TV**
 
 Right-click the OBS preview (or the Program view in Studio Mode). Right under

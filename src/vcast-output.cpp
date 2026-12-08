@@ -17,6 +17,8 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 */
 
 #include "vcast-output.h"
+
+#include "obs-link.h"
 #include "http-server.h"
 #include "ts-muxer.h"
 
@@ -166,6 +168,9 @@ void vcast_output_encoded_packet(void *ptr, encoder_packet *packet)
 		obs_output_signal_stop(data->output, OBS_OUTPUT_ENCODE_ERROR);
 		return;
 	}
+
+	/* Other OBS that this Program is pushed to (OBS-to-OBS). */
+	vcast::ObsLinks::instance().on_packet(data->output, packet);
 
 	std::lock_guard<std::mutex> lock(data->mutex);
 	if (!data->configured) {

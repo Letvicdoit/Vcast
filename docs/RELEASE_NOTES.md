@@ -1,3 +1,7 @@
+## What's new in 1.6.0
+
+- **OBS to OBS.** Send one OBS's Program into another OBS, on the same Wi‑Fi, a wired network or a hotspot, with no internet needed. Add a **Vcast Screen Receiver** in the receiving OBS. The sending OBS lists it in the Vcast dock and the right-click **Cast Program to** menu as *Name (OBS)*. Press **Cast** and the picture and sound arrive about half a second later. Several OBS (and TVs) can receive at once. The link reconnects by itself, and **Add by IP...** accepts `ip:port`.
+
 ## What's new in 1.5.1
 
 - **Vcast Camera guide with screenshots:** [docs/CAMERA.md](CAMERA.md) walks through adding the receiver in OBS, the networks that work (router or hotspot, no internet needed), installing the app, picking the receiver, the camera settings and using several phones.

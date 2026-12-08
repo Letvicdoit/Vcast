@@ -18,6 +18,7 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -33,6 +34,9 @@ struct DlnaDevice {
 	std::string ip;           // device address
 	std::string control_url;  // AVTransport control URL (absolute)
 	std::string service_type; // e.g. urn:schemas-upnp-org:service:AVTransport:1
+	/* Non-zero for another OBS's Vcast Screen Receiver (see obs-link.h): its TCP port.
+	 * The Program is then pushed to it instead of the TV pulling the stream. */
+	uint16_t vcast_port = 0;
 
 	bool valid() const { return !control_url.empty(); }
 };
