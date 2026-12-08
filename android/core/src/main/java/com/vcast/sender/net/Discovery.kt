@@ -173,8 +173,10 @@ class Discovery(context: Context, private val onUpdate: (List<Receiver>) -> Unit
 
     private fun sendQueries(s: DatagramSocket) {
         val targets = LinkedHashSet<InetAddress>()
-        targets.add(InetAddress.getByName("255.255.255.255"))
-        targets.addAll(directedBroadcasts())
+        targets.addAll(networkBroadcasts())
+        // Every up, non-loopback IPv4 interface (wlan0, the phone's own hotspot ap0 / swlan0 /
+        // wlan1, USB tethering rndis0, ...) plus the limited broadcast.
+        targets.addAll(broadcastTargets(interfaceInfos()))
         for (t in targets) {
             try {
                 val q = Protocol.DISCOVERY_QUERY
@@ -186,8 +188,8 @@ class Discovery(context: Context, private val onUpdate: (List<Receiver>) -> Unit
         }
     }
 
-    /** Directed broadcast addresses of the Wi-Fi / Ethernet networks (and hotspot). */
-    private fun directedBroadcasts(): Set<InetAddress> {
+    /** Directed broadcast addresses of the Wi-Fi / Ethernet networks Android knows about. */
+    private fun networkBroadcasts(): Set<InetAddress> {
         val result = LinkedHashSet<InetAddress>()
         val cm = appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
         if (cm != null) {
@@ -212,17 +214,6 @@ class Discovery(context: Context, private val onUpdate: (List<Receiver>) -> Unit
                 Log.d(TAG, "link properties", e)
             }
         }
-        // Also cover interfaces that are not "networks", e.g. the phone's own hotspot.
-        try {
-            for (ni in NetworkInterface.getNetworkInterfaces() ?: return result) {
-                if (!ni.isUp || ni.isLoopback) continue
-                for (ia in ni.interfaceAddresses) {
-                    if (ia.address is Inet4Address) ia.broadcast?.let { result.add(it) }
-                }
-            }
-        } catch (e: Exception) {
-            Log.d(TAG, "interfaces", e)
-        }
         return result
     }
 
@@ -230,6 +221,61 @@ class Discovery(context: Context, private val onUpdate: (List<Receiver>) -> Unit
         private const val TAG = "VcastDiscovery"
         const val INTERVAL_MS = 2000L
         const val EXPIRE_MS = 7000L
+
+        /** One IPv4 address of a network interface (see [broadcastTargets]). */
+        data class InterfaceAddress4(val address: Inet4Address, val prefix: Int, val broadcast: InetAddress?)
+
+        data class InterfaceInfo(
+            val name: String,
+            val up: Boolean,
+            val loopback: Boolean,
+            val addresses: List<InterfaceAddress4>,
+        )
+
+        /** The device's interfaces as [InterfaceInfo] (empty on failure). */
+        fun interfaceInfos(): List<InterfaceInfo> = try {
+            NetworkInterface.getNetworkInterfaces()?.toList().orEmpty().map { ni ->
+                InterfaceInfo(
+                    ni.name ?: "",
+                    try {
+                        ni.isUp
+                    } catch (e: Exception) {
+                        false
+                    },
+                    try {
+                        ni.isLoopback
+                    } catch (e: Exception) {
+                        true
+                    },
+                    ni.interfaceAddresses.mapNotNull { ia ->
+                        (ia.address as? Inet4Address)?.let { InterfaceAddress4(it, ia.networkPrefixLength.toInt(), ia.broadcast) }
+                    },
+                )
+            }
+        } catch (e: Exception) {
+            Log.d(TAG, "interfaces", e)
+            emptyList()
+        }
+
+        /**
+         * Where discovery queries go: 255.255.255.255 first, then the broadcast address of
+         * every up, non-loopback interface with IPv4 (the reported one, else computed from the
+         * prefix), without duplicates. Covers the phone's own hotspot, which is not a network
+         * Android's ConnectivityManager lists.
+         */
+        fun broadcastTargets(interfaces: List<InterfaceInfo>): List<InetAddress> {
+            val out = LinkedHashSet<InetAddress>()
+            out.add(InetAddress.getByAddress(byteArrayOf(-1, -1, -1, -1)))
+            for (ni in interfaces) {
+                if (!ni.up || ni.loopback) continue
+                for (a in ni.addresses) {
+                    if (a.address.isLoopbackAddress || a.address.isLinkLocalAddress) continue
+                    val b = a.broadcast ?: broadcastOf(a.address, a.prefix) ?: continue
+                    out.add(b)
+                }
+            }
+            return out.toList()
+        }
 
         fun broadcastOf(a: Inet4Address, prefix: Int): InetAddress? {
             if (prefix !in 1..30) return null

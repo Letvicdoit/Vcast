@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">Vcast Camera</string>
+    <string name="credit">Vcast Camera · developed by Victor Abah</string>
+
+    <!-- Camera screen -->
+    <string name="preview">Camera preview</string>
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+    <string name="start_sending">Start sending to OBS</string>
+    <string name="stop_sending">Stop sending</string>
+    <string name="switch_camera">Switch camera</string>
+    <string name="mic_on">Microphone on</string>
+    <string name="mic_off">Microphone off</string>
+    <string name="settings">Camera settings</string>
+    <string name="grid">Grid lines</string>
+    <string name="choose_receiver">Choose OBS</string>
+    <string name="orientation_short_auto">Auto</string>
+    <string name="orientation_short_portrait">Portrait</string>
+    <string name="orientation_short_landscape">Landscape</string>
+    <string name="orientation_toggle">Orientation: %1$s</string>
+
+    <!-- Status -->
+    <string name="status_ready">Ready · %1$s</string>
+    <string name="status_no_receiver">Tap \"Choose OBS\" to pick a receiver</string>
+    <string name="status_connecting">Connecting to %1$s…</string>
+    <string name="status_casting">Sending to %1$s</string>
+    <string name="reconnecting">Connection lost · reconnecting…</string>
+    <string name="network_wifi">Wi-Fi</string>
+    <string name="network_wifi_no_internet">Wi-Fi (no internet)</string>
+    <string name="network_ethernet">Ethernet</string>
+    <string name="network_hotspot">This phone\'s hotspot</string>
+    <string name="network_mobile">Mobile data only: connect to the Wi-Fi or hotspot OBS is on</string>
+    <string name="network_none">No network</string>
+    <string name="status_camera_permission">Vcast Camera needs the camera permission. Tap Start to allow it.</string>
+    <string name="camera_permission_denied">Camera permission was not granted, so the camera cannot be sent.</string>
+    <string name="mic_permission_denied">Microphone permission denied; sending without sound.</string>
+    <string name="mic_next_cast">The microphone turns on with the next start.</string>
+    <string name="restart_after_cast">Applies when you stop sending.</string>
+    <string name="front_camera">front camera</string>
+    <string name="back_camera">back camera</string>
+    <string name="error_camera_open">Could not open the camera: %1$s</string>
+    <string name="error_start">Could not start the camera service</string>
+
+    <!-- Receiver picker -->
+    <string name="receivers">OBS receivers on this network</string>
+    <string name="searching">Searching… Make sure OBS is open and has a Vcast Screen Receiver source, on the same Wi-Fi.</string>
+    <string name="enter_address">Enter address…</string>
+    <string name="manual">Connect by address</string>
+    <string name="manual_hint">IP or IP:port, e.g. 192.168.1.20</string>
+    <string name="invalid_address">Enter an IP address, optionally with :port</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Settings sheet -->
+    <string name="resolution">Resolution</string>
+    <string name="res_720">720p</string>
+    <string name="res_1080">1080p</string>
+    <string name="frame_rate">Frame rate</string>
+    <string name="fps_30">30 fps</string>
+    <string name="fps_60">60 fps</string>
+    <string name="restart_note">Resolution and frame rate apply when the camera restarts (not while sending).</string>
+    <string name="orientation">Orientation</string>
+    <string name="orientation_auto">Auto (follow the phone)</string>
+    <string name="orientation_portrait">Portrait</string>
+    <string name="orientation_landscape">Landscape</string>
+    <string name="zoom_value">Zoom %1$s×</string>
+    <string name="torch">Flashlight</string>
+    <string name="focus">Focus</string>
+    <string name="focus_auto">Auto</string>
+    <string name="focus_tap">Tap to focus</string>
+    <string name="focus_locked">Locked</string>
+    <string name="focus_tap_hint">Tap the picture to focus there.</string>
+    <string name="exposure_value">Brightness %1$s</string>
+    <string name="manual_iso">Manual ISO and shutter</string>
+    <string name="iso_value">ISO %1$d</string>
+    <string name="shutter_value">Shutter %1$s</string>
+    <string name="white_balance">White balance</string>
+    <string name="wb_auto">Auto</string>
+    <string name="wb_daylight">Daylight</string>
+    <string name="wb_cloudy">Cloudy</string>
+    <string name="wb_incandescent">Indoor</string>
+    <string name="wb_fluorescent">Fluorescent</string>
+    <string name="wb_manual">Manual (colour temperature)</string>
+    <string name="kelvin_value">%1$d K</string>
+    <string name="stabilization">Video stabilization</string>
+    <string name="mirror_front">Mirror front camera</string>
+    <string name="bitrate">Video bitrate</string>
+    <string name="bitrate_auto">Auto</string>
+    <string name="bitrate_mbps" tools:ignore="PluralsCandidate">%1$d Mbit/s</string>
+    <string name="audio">Send microphone audio</string>
+    <string name="close">Close</string>
+
+    <!-- Notification -->
+    <string name="channel_name">Camera sending</string>
+    <string name="notification_connecting">Connecting to %1$s…</string>
+    <string name="notification_casting">Sending camera to %1$s</string>
+</resources>

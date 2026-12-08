@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vcast Camera: a camera with the Vcast cast waves. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- camera body -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M40,38l4,-5h14l4,5h5a5,5 0,0 1,5 5v24a5,5 0,0 1,-5 5h-36a5,5 0,0 1,-5 -5v-24a5,5 0,0 1,5 -5z" />
+    <!-- lens -->
+    <path
+        android:fillColor="#FF1E2A44"
+        android:pathData="M51,44a11,11 0,1 1,0 22a11,11 0,1 1,0 -22z" />
+    <path
+        android:fillColor="#FF8AB4FF"
+        android:pathData="M51,49a6,6 0,1 1,0 12a6,6 0,1 1,0 -12z" />
+    <!-- cast waves -->
+    <path
+        android:fillColor="#FF8AB4FF"
+        android:pathData="M76,45a14,14 0,0 1,0 20l-2.6,-1.9a10.8,10.8 0,0 0,0 -16.2z" />
+    <path
+        android:fillColor="#FF8AB4FF"
+        android:pathData="M81,40a21,21 0,0 1,0 30l-2.6,-1.9a17.8,17.8 0,0 0,0 -26.2z" />
+</vector>

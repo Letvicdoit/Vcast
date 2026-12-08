@@ -1,5 +1,6 @@
 package com.vcast.sender
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Context
@@ -36,12 +37,14 @@ class CastTileService : TileService() {
         }
     }
 
+    @SuppressLint("StartActivityAndCollapseDeprecated") // the Intent overload is used before Android 14 only
     private fun launchQuickCast() {
         val intent = Intent(this, QuickCastActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             val pi = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             startActivityAndCollapse(pi)
         } else {
+            // Before Android 14 only the Intent overload exists.
             @Suppress("DEPRECATION")
             startActivityAndCollapse(intent)
         }

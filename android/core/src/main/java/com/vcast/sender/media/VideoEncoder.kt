@@ -1,11 +1,8 @@
 package com.vcast.sender.media
 
-import android.hardware.display.DisplayManager
-import android.hardware.display.VirtualDisplay
 import android.media.MediaCodec
 import android.media.MediaCodecInfo
 import android.media.MediaFormat
-import android.media.projection.MediaProjection
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -17,18 +14,23 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * Captures the screen through a [VirtualDisplay] into an H.264 [MediaCodec] encoder (Surface
- * input) and hands encoded frames to [sink] as complete protocol frames.
+ * Encodes what a [CaptureTarget] draws (the screen, or the camera) with an H.264 [MediaCodec]
+ * encoder (Surface input) and hands encoded frames to [sink] as complete protocol frames.
  *
  * A single thread owns the codec: it drains output and applies size changes (rotation,
- * resized captured app window). Android 14+ only allows one VirtualDisplay per
- * MediaProjection, so size changes resize the existing display and swap its surface.
+ * resized captured app window, other camera). A size change detaches the target, recreates
+ * the codec and attaches the target to the new input surface; the new codec starts with a
+ * fresh VIDEO_CONFIG and a keyframe. The encoder releases [target] when it stops.
+ *
+ * [maxFps] caps the frame rate (60 is used when the encoder supports it at the chosen size).
+ * [bitrate] in bit/s, 0 = by resolution; it can be changed live with [setBitrate].
  */
 class VideoEncoder(
-    private val projection: MediaProjection,
+    private val target: CaptureTarget,
     private val maxLongSide: Int,
-    private val densityDpi: Int,
+    private val maxFps: Int,
     private val sink: Sink,
+    @Volatile private var bitrate: Int = 0,
 ) {
     interface Sink {
         /** [frame] is a complete protocol frame (see [Protocol.newFrame]). */
@@ -44,10 +46,11 @@ class VideoEncoder(
     private val pendingSource = AtomicReference<Size?>(null)
     @Volatile private var codec: MediaCodec? = null
     private var inputSurface: Surface? = null
-    private var virtualDisplay: VirtualDisplay? = null
+    private var caps: MediaCodecInfo.CodecCapabilities? = null
+    private var capsProbed = false
     private var currentSize: Size? = null
     private var lastPtsUs = Long.MIN_VALUE
-    private var configSent = false
+    @Volatile private var configSent = false
     @Volatile private var lastSyncRequestNs = 0L
 
     /** Starts capturing a source of [sourceWidth] x [sourceHeight] pixels. */
@@ -57,9 +60,32 @@ class VideoEncoder(
         thread = Thread(::loop, "vcast-video").apply { start() }
     }
 
-    /** The captured screen / window changed size (e.g. rotation). Thread-safe. */
+    /** The captured screen / window / camera picture changed size (e.g. rotation). Thread-safe. */
     fun onSourceSizeChanged(width: Int, height: Int) {
         if (width > 0 && height > 0) pendingSource.set(Size(width, height))
+    }
+
+    /** Changes the target bitrate (bit/s, 0 = by resolution) of the running encoder. Thread-safe. */
+    fun setBitrate(bps: Int) {
+        if (bps == bitrate) return
+        bitrate = bps
+        try {
+            codec?.setParameters(Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_VIDEO_BITRATE, currentBitrate()) })
+        } catch (e: IllegalStateException) {
+            // codec is being reconfigured; the new one uses the new bitrate
+        }
+    }
+
+    private fun currentBitrate(): Int = bitrate.takeIf { it > 0 } ?: if (maxLongSide > 1280) 8_000_000 else 4_000_000
+
+    /**
+     * The stream starts again on a new connection (after a reconnect): sends VIDEO_CONFIG again
+     * before the next frame and asks for a keyframe. Thread-safe.
+     */
+    fun restartStream() {
+        configSent = false
+        lastSyncRequestNs = 0L
+        requestSyncFrame()
     }
 
     /** Asks the encoder for an IDR frame (rate-limited). Thread-safe. */
@@ -107,13 +133,17 @@ class VideoEncoder(
             Log.e(TAG, "video encoder failed", e)
             if (running) sink.onVideoError("Video encoder error: ${e.message ?: e.javaClass.simpleName}")
         } finally {
+            try {
+                target.detach()
+            } catch (e: Exception) {
+                Log.w(TAG, "detach capture", e)
+            }
             releaseCodec()
             try {
-                virtualDisplay?.release()
+                target.release()
             } catch (e: Exception) {
-                Log.w(TAG, "release virtual display", e)
+                Log.w(TAG, "release capture", e)
             }
-            virtualDisplay = null
         }
     }
 
@@ -178,49 +208,44 @@ class VideoEncoder(
     }
 
     private fun reconfigure(source: Size) {
-        val caps = probeCapabilities()
-        val target = targetSize(source, caps)
-        if (target == currentSize && codec != null) return
-        Log.i(TAG, "source ${source.width}x${source.height} -> encode ${target.width}x${target.height}")
+        if (!capsProbed) {
+            caps = probeCapabilities()
+            capsProbed = true
+        }
+        val caps = caps
+        val size = targetSize(source, caps)
+        if (size == currentSize && codec != null) return
+        Log.i(TAG, "source ${source.width}x${source.height} -> encode ${size.width}x${size.height}")
 
-        virtualDisplay?.surface = null
+        target.detach()
         releaseCodec()
 
-        val fps = if (caps?.videoCapabilities?.areSizeAndRateSupported(target.width, target.height, 60.0) == true) 60 else 30
-        val bitrate = if (maxLongSide > 1280) 8_000_000 else 4_000_000
+        val fps = if (maxFps >= 60 &&
+            caps?.videoCapabilities?.areSizeAndRateSupported(size.width, size.height, 60.0) == true
+        ) {
+            60
+        } else {
+            30
+        }
+        val bitrate = currentBitrate()
         val c = MediaCodec.createEncoderByType(MIME)
-        val surface: Surface
+        codec = c // released by releaseCodec() (loop exit) if anything below throws
+        currentSize = null
         try {
-            configure(c, target, fps, bitrate, caps, full = true)
+            configure(c, size, fps, bitrate, caps, full = true)
         } catch (e: Exception) {
             Log.w(TAG, "configure with extras failed, retrying minimal", e)
             c.reset()
-            configure(c, target, fps, bitrate, caps, full = false)
+            configure(c, size, fps, bitrate, caps, full = false)
         }
-        surface = c.createInputSurface()
-        c.start()
-        codec = c
+        val surface = c.createInputSurface()
         inputSurface = surface
-        currentSize = target
+        c.start()
+        currentSize = size
         configSent = false
 
-        val vd = virtualDisplay
-        if (vd == null) {
-            virtualDisplay = projection.createVirtualDisplay(
-                "Vcast",
-                target.width,
-                target.height,
-                densityDpi,
-                DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
-                surface,
-                null,
-                null,
-            )
-        } else {
-            vd.resize(target.width, target.height, densityDpi)
-            vd.surface = surface
-        }
-        sink.onVideoInfo(target.width, target.height, fps)
+        target.attach(surface, size.width, size.height)
+        sink.onVideoInfo(size.width, size.height, fps)
         requestSyncFrame()
     }
 

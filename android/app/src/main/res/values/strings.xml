@@ -18,6 +18,14 @@
     <string name="status_idle">Not casting</string>
     <string name="status_connecting">Connecting to %1$s…</string>
     <string name="status_casting">Casting to %1$s</string>
+    <string name="network_label">Network: %1$s</string>
+    <string name="network_wifi">Wi-Fi</string>
+    <string name="network_wifi_no_internet">Wi-Fi (no internet)</string>
+    <string name="network_ethernet">Ethernet</string>
+    <string name="network_hotspot">This phone\'s hotspot</string>
+    <string name="network_mobile">Mobile data only: connect to the Wi-Fi or hotspot OBS is on</string>
+    <string name="network_none">No network</string>
+    <string name="reconnecting">Connection lost · reconnecting…</string>
     <string name="capture_denied">Screen capture was not allowed</string>
     <string name="audio_permission_denied">Microphone permission denied; casting without audio.</string>
     <string name="channel_name">Screen casting</string>

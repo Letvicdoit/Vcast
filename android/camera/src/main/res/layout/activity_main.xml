@@ -1,0 +1,429 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <TextureView
+        android:id="@+id/preview"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/preview" />
+
+    <com.vcast.camera.GridOverlay
+        android:id="@+id/grid_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <!-- Top bar: status, receiver, quick toggles, settings -->
+    <LinearLayout
+        android:id="@+id/top_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:background="@color/scrim"
+        android:orientation="vertical"
+        android:paddingStart="12dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="4dp"
+        android:paddingBottom="6dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/receiver"
+                style="@android:style/Widget.Material.Button.Borderless.Colored"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:gravity="start|center_vertical"
+                android:singleLine="true"
+                android:textAllCaps="false"
+                android:text="@string/choose_receiver" />
+
+            <Button
+                android:id="@+id/orientation_toggle"
+                style="@android:style/Widget.Material.Button.Borderless"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:drawableStart="@drawable/ic_screen_rotation"
+                android:drawablePadding="4dp"
+                android:drawableTint="@android:color/white"
+                android:textAllCaps="false"
+                android:textColor="@android:color/white" />
+
+            <ImageButton
+                android:id="@+id/grid_toggle"
+                style="@style/BarButton"
+                android:contentDescription="@string/grid"
+                android:src="@drawable/ic_grid" />
+
+            <ImageButton
+                android:id="@+id/torch_toggle"
+                style="@style/BarButton"
+                android:contentDescription="@string/torch"
+                android:src="@drawable/ic_flash" />
+
+            <ImageButton
+                android:id="@+id/settings_button"
+                style="@style/BarButton"
+                android:contentDescription="@string/settings"
+                android:src="@drawable/ic_settings" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@android:style/TextAppearance.Material.Caption"
+            android:textColor="@android:color/white" />
+    </LinearLayout>
+
+    <!-- Bottom bar: microphone, start / stop, switch camera -->
+    <LinearLayout
+        android:id="@+id/bottom_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="@color/scrim"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:padding="12dp">
+
+        <ImageButton
+            android:id="@+id/mic"
+            style="@style/BarButton"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:contentDescription="@string/mic_on"
+            android:src="@drawable/ic_mic" />
+
+        <Button
+            android:id="@+id/start"
+            android:layout_width="88dp"
+            android:layout_height="88dp"
+            android:layout_marginStart="40dp"
+            android:layout_marginEnd="40dp"
+            android:background="@drawable/record_button"
+            android:contentDescription="@string/start_sending"
+            android:text="@string/start"
+            android:textColor="@android:color/white"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/switch_camera"
+            style="@style/BarButton"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:contentDescription="@string/switch_camera"
+            android:src="@drawable/ic_switch_camera" />
+    </LinearLayout>
+
+    <!-- Settings sheet (size set in code: bottom part in portrait, side in landscape) -->
+    <ScrollView
+        android:id="@+id/settings_sheet"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="bottom|end"
+        android:background="@color/sheet"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/settings"
+                    android:textAppearance="@android:style/TextAppearance.Material.Title"
+                    android:textColor="@android:color/white" />
+
+                <Button
+                    android:id="@+id/close_settings"
+                    style="@android:style/Widget.Material.Button.Borderless.Colored"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/close" />
+            </LinearLayout>
+
+            <TextView style="@style/SheetHeader" android:text="@string/resolution" />
+
+            <RadioGroup
+                android:id="@+id/resolution"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/res_720"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="24dp"
+                    android:text="@string/res_720" />
+
+                <RadioButton
+                    android:id="@+id/res_1080"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:text="@string/res_1080" />
+            </RadioGroup>
+
+            <LinearLayout
+                android:id="@+id/fps_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView style="@style/SheetHeader" android:text="@string/frame_rate" />
+
+                <RadioGroup
+                    android:id="@+id/fps"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <RadioButton
+                        android:id="@+id/fps_30"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_marginEnd="24dp"
+                        android:text="@string/fps_30" />
+
+                    <RadioButton
+                        android:id="@+id/fps_60"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:text="@string/fps_60" />
+                </RadioGroup>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/restart_note"
+                android:textAppearance="@android:style/TextAppearance.Material.Caption" />
+
+            <TextView style="@style/SheetHeader" android:text="@string/orientation" />
+
+            <RadioGroup
+                android:id="@+id/orientation"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <RadioButton
+                    android:id="@+id/orientation_auto"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:text="@string/orientation_auto" />
+
+                <RadioButton
+                    android:id="@+id/orientation_portrait"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:text="@string/orientation_portrait" />
+
+                <RadioButton
+                    android:id="@+id/orientation_landscape"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:text="@string/orientation_landscape" />
+            </RadioGroup>
+
+            <Switch
+                android:id="@+id/grid_switch"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
+                android:text="@string/grid" />
+
+            <LinearLayout
+                android:id="@+id/zoom_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView android:id="@+id/zoom_label" style="@style/SheetHeader" />
+
+                <SeekBar
+                    android:id="@+id/zoom"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:max="100" />
+            </LinearLayout>
+
+            <Switch
+                android:id="@+id/torch"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="@string/torch" />
+
+            <LinearLayout
+                android:id="@+id/focus_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView style="@style/SheetHeader" android:text="@string/focus" />
+
+                <RadioGroup
+                    android:id="@+id/focus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <RadioButton
+                        android:id="@+id/focus_auto"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_marginEnd="16dp"
+                        android:text="@string/focus_auto" />
+
+                    <RadioButton
+                        android:id="@+id/focus_tap"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_marginEnd="16dp"
+                        android:text="@string/focus_tap" />
+
+                    <RadioButton
+                        android:id="@+id/focus_locked"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:text="@string/focus_locked" />
+                </RadioGroup>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/iso_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <Switch
+                    android:id="@+id/manual_iso"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/manual_iso" />
+
+                <LinearLayout
+                    android:id="@+id/manual_iso_controls"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView android:id="@+id/iso_label" style="@style/SheetHeader" />
+
+                    <SeekBar
+                        android:id="@+id/iso"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:max="100" />
+
+                    <TextView android:id="@+id/shutter_label" style="@style/SheetHeader" />
+
+                    <SeekBar
+                        android:id="@+id/shutter"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:max="100" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/exposure_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView android:id="@+id/exposure_label" style="@style/SheetHeader" />
+
+                <SeekBar
+                    android:id="@+id/exposure"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/wb_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView style="@style/SheetHeader" android:text="@string/white_balance" />
+
+                <Spinner
+                    android:id="@+id/wb"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp" />
+
+                <LinearLayout
+                    android:id="@+id/kelvin_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView android:id="@+id/kelvin_label" style="@style/SheetHeader" />
+
+                    <SeekBar
+                        android:id="@+id/kelvin"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:max="55" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <Switch
+                android:id="@+id/stabilization"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
+                android:text="@string/stabilization" />
+
+            <Switch
+                android:id="@+id/mirror_front"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="@string/mirror_front" />
+
+            <Switch
+                android:id="@+id/audio"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="@string/audio" />
+
+            <TextView style="@style/SheetHeader" android:text="@string/bitrate" />
+
+            <Spinner
+                android:id="@+id/bitrate"
+                android:layout_width="match_parent"
+                android:layout_height="48dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:gravity="center"
+                android:text="@string/credit"
+                android:textAppearance="@android:style/TextAppearance.Material.Caption" />
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

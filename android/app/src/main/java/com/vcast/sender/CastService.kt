@@ -23,6 +23,7 @@ import android.util.DisplayMetrics
 import android.util.Log
 import android.view.Display
 import com.vcast.sender.media.AudioEncoder
+import com.vcast.sender.media.ScreenCapture
 import com.vcast.sender.media.VideoEncoder
 import com.vcast.sender.net.Connection
 import com.vcast.sender.net.LocalNetwork
@@ -204,8 +205,9 @@ class CastService : Service() {
         private val name: String,
         private val maxLongSide: Int,
         private val audioEnabled: Boolean,
-    ) : Connection.Listener, VideoEncoder.Sink, AudioEncoder.Sink {
+    ) : VideoEncoder.Sink, AudioEncoder.Sink {
         @Volatile private var stopped = false
+        @Volatile private var reconnecting = false
         @Volatile private var connection: Connection? = null
         @Volatile private var video: VideoEncoder? = null
         private var audio: AudioEncoder? = null
@@ -267,7 +269,7 @@ class CastService : Service() {
         private fun connectAndStart() {
             if (stopped) return
             LocalNetwork.keepOnLocalNetwork(this@CastService)
-            val conn = Connection(host, port, this)
+            val conn = newConnection()
             connection = conn
             try {
                 conn.connect(hello())
@@ -285,7 +287,7 @@ class CastService : Service() {
 
             val (dw, dh, dpi) = displayInfo()
             val src = contentSize ?: Point(dw, dh)
-            val v = VideoEncoder(projection, maxLongSide, dpi, this)
+            val v = VideoEncoder(ScreenCapture(projection, dpi), maxLongSide, 60, this)
             video = v
             try {
                 v.start(src.x, src.y)
@@ -296,7 +298,7 @@ class CastService : Service() {
             }
             v.requestSyncFrame()
             if (audioEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                val a = AudioEncoder(projection, this)
+                val a = AudioEncoder(AudioEncoder.playbackCapture(projection), this)
                 audio = a
                 a.start()
             }
@@ -305,6 +307,85 @@ class CastService : Service() {
                 CastTileService.refresh(this@CastService)
                 main.postDelayed(rotationCheck, ROTATION_POLL_MS)
             }
+        }
+
+        /** A connection whose events count only while it is the session's current one. */
+        private fun newConnection(): Connection {
+            lateinit var conn: Connection
+            conn = Connection(
+                host,
+                port,
+                object : Connection.Listener {
+                    override fun onSyncFrameNeeded() {
+                        if (connection === conn) video?.requestSyncFrame()
+                    }
+
+                    override fun onClosed(error: String?) {
+                        if (error != null && connection === conn) connectionLost(error)
+                    }
+
+                    override fun onStats(stats: Connection.Stats) {
+                        if (connection === conn) publishCasting(stats)
+                    }
+                },
+            )
+            return conn
+        }
+
+        /**
+         * The receiver went away (Wi-Fi dropped, hotspot reconnecting...): keep capturing and
+         * reconnect for up to [RECONNECT_MS]; frames are dropped meanwhile. Any thread.
+         */
+        private fun connectionLost(error: String) {
+            try {
+                control.execute {
+                    if (stopped || reconnecting) return@execute
+                    if (video == null) {
+                        stopNow(error)
+                        return@execute
+                    }
+                    Log.w(TAG, "connection lost ($error); reconnecting")
+                    reconnecting = true
+                    connection = null
+                    publishCasting(null)
+                    scheduleReconnect(System.currentTimeMillis() + RECONNECT_MS, error)
+                }
+            } catch (e: java.util.concurrent.RejectedExecutionException) {
+                // service destroyed
+            }
+        }
+
+        private fun scheduleReconnect(deadline: Long, error: String) {
+            main.postDelayed({
+                try {
+                    control.execute { reconnect(deadline, error) }
+                } catch (e: java.util.concurrent.RejectedExecutionException) {
+                    // service destroyed
+                }
+            }, RECONNECT_INTERVAL_MS)
+        }
+
+        private fun reconnect(deadline: Long, error: String) {
+            if (stopped) return
+            LocalNetwork.keepOnLocalNetwork(this@CastService)
+            val conn = newConnection()
+            try {
+                conn.connect(hello(), 3000)
+            } catch (e: IOException) {
+                Log.d(TAG, "reconnect failed: ${e.message}")
+                if (System.currentTimeMillis() >= deadline) stopNow(error) else scheduleReconnect(deadline, error)
+                return
+            }
+            if (stopped) {
+                conn.close()
+                return
+            }
+            Log.i(TAG, "reconnected")
+            connection = conn
+            reconnecting = false
+            video?.restartStream()
+            audio?.restartStream()
+            publishCasting(null)
         }
 
         private fun describeConnectError(e: IOException): String {
@@ -324,6 +405,10 @@ class CastService : Service() {
 
         private fun publishCasting(stats: Connection.Stats?) {
             if (stopped) return
+            if (reconnecting) {
+                CastState.post(CastState.Status.Casting(receiverLabel, getString(R.string.reconnecting)))
+                return
+            }
             val parts = ArrayList<String>()
             if (videoInfo.isNotEmpty()) parts.add(videoInfo)
             if (stats != null) {
@@ -369,19 +454,6 @@ class CastService : Service() {
             }
         }
 
-        // Connection.Listener
-        override fun onSyncFrameNeeded() {
-            video?.requestSyncFrame()
-        }
-
-        override fun onClosed(error: String?) {
-            if (error != null) stop(error)
-        }
-
-        override fun onStats(stats: Connection.Stats) {
-            publishCasting(stats)
-        }
-
         // VideoEncoder.Sink
         override fun onVideoFrame(type: Int, frame: ByteArray) {
             connection?.send(type, frame)
@@ -412,6 +484,8 @@ class CastService : Service() {
         private const val CHANNEL_ID = "cast"
         private const val NOTIFICATION_ID = 1
         private const val ROTATION_POLL_MS = 1000L
+        private const val RECONNECT_MS = 60_000L
+        private const val RECONNECT_INTERVAL_MS = 2_000L
 
         const val ACTION_START = "com.vcast.sender.START"
         const val ACTION_STOP = "com.vcast.sender.STOP"

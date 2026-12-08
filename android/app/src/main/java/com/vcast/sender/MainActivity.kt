@@ -6,6 +6,8 @@ import android.content.ComponentName
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -17,6 +19,7 @@ import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import com.vcast.sender.net.Discovery
+import com.vcast.sender.net.LocalNetwork
 import com.vcast.sender.net.Receiver
 import com.vcast.sender.protocol.Protocol
 
@@ -35,6 +38,31 @@ class MainActivity : CastFlowActivity() {
     private var castActive = false
 
     private val statusListener: (CastState.Status) -> Unit = { showStatus(it) }
+    private val main = Handler(Looper.getMainLooper())
+    private var networkLabel = ""
+    private var started = false
+
+    /** Refreshes which network is used (Wi-Fi, Wi-Fi without internet, own hotspot...). */
+    private val networkCheck = object : Runnable {
+        override fun run() {
+            if (!started) return
+            val label = getString(
+                when (LocalNetwork.describe(this@MainActivity)) {
+                    LocalNetwork.Kind.WIFI -> R.string.network_wifi
+                    LocalNetwork.Kind.WIFI_NO_INTERNET -> R.string.network_wifi_no_internet
+                    LocalNetwork.Kind.ETHERNET -> R.string.network_ethernet
+                    LocalNetwork.Kind.HOTSPOT -> R.string.network_hotspot
+                    LocalNetwork.Kind.MOBILE_ONLY -> R.string.network_mobile
+                    LocalNetwork.Kind.NONE -> R.string.network_none
+                },
+            )
+            if (label != networkLabel) {
+                networkLabel = label
+                showStatus(CastState.status)
+            }
+            main.postDelayed(this, 3000L)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -94,12 +122,16 @@ class MainActivity : CastFlowActivity() {
 
     override fun onStart() {
         super.onStart()
+        started = true
         CastState.addListener(statusListener)
         discovery.start()
+        main.post(networkCheck)
     }
 
     override fun onStop() {
         discovery.stop()
+        started = false
+        main.removeCallbacks(networkCheck)
         CastState.removeListener(statusListener)
         super.onStop()
     }
@@ -142,13 +174,14 @@ class MainActivity : CastFlowActivity() {
 
     private fun showStatus(s: CastState.Status) {
         castActive = s.isActive
-        statusText.text = when (s) {
+        val text = when (s) {
             is CastState.Status.Idle -> s.message ?: getString(R.string.status_idle)
             is CastState.Status.Connecting -> getString(R.string.status_connecting, s.target)
             is CastState.Status.Casting ->
                 getString(R.string.status_casting, s.receiver) + if (s.detail.isNotEmpty()) "\n" + s.detail else ""
             is CastState.Status.Error -> s.message
         }
+        statusText.text = if (networkLabel.isNotEmpty()) "$text\n" + getString(R.string.network_label, networkLabel) else text
         stopButton.isEnabled = castActive
         view<Button>(R.id.manual_cast).isEnabled = !castActive
         renderReceivers()

@@ -15,5 +15,7 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Vcast"
+include(":core")
 include(":app")
+include(":camera")
 include(":tv")
