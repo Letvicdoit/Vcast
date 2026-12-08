@@ -1,9 +1,12 @@
 ## What's new in 1.5.0
 
 - **Phone camera into OBS.** Send a phone's camera (back or front) and its microphone to OBS as a live camera:
-  - **Android:** the Vcast app has a new **Camera** mode, with a preview, a live **Switch camera** button and an upright picture in portrait or landscape.
-  - **iPhone, iPad or any phone without the app:** open the receiver address from the Vcast dock (`https://<PC-IP>:8443`) in Safari or Chrome and press **Start camera**. A laptop's webcam works the same way.
-  - **Camera settings:** frame rate, zoom, flashlight, focus (auto / tap to focus / locked), brightness, white balance, and more in the Android app. Only the controls a camera supports are shown.
+  - **New Vcast Camera apps** for **Android** (`vcast-camera.apk`) and **iPhone/iPad** (`vcast-camera.ipa`, sideload with Sideloadly or AltStore). Full-screen preview, front/back switch, microphone on/off.
+  - **Camera settings:** resolution and frame rate, zoom and pinch, flashlight, focus (auto / tap / locked), exposure, white balance (presets or Kelvin), ISO and shutter, stabilization, mirror and bitrate. Only the controls a camera supports are shown.
+  - **Grid lines** on/off, and **orientation** Auto, Portrait or Landscape.
+  - **Works without internet:** on a Wi‑Fi router with or without internet, or a phone hotspot, with mobile data on or off. The app shows the network in use and reconnects by itself after a short drop.
+  - **Any phone without the app:** open the receiver address from the Vcast dock (`https://<PC-IP>:8443`) in Safari or Chrome and press **Start camera**. A laptop's webcam works the same way.
+  - The Vcast Android app is screen casting only again; the camera lives in the Vcast Camera app.
 - **Microphone with the Program.** Vcast sends OBS's main audio mix, so your mic, desktop audio and videos go out with the picture. New setting: Vcast settings → **Sound** picks another OBS audio track (2–6).
 - **Images and long videos:** tested for 15 minutes with an image and then a 30-minute video. There were no timestamp gaps or reconnects, the browser stayed about 0.3 s behind, and memory was flat. The TV/browser page now reconnects by itself if the picture ever freezes (a Wi‑Fi drop, OBS restarting the link).
 

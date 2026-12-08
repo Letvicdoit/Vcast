@@ -102,7 +102,7 @@ Output (Scaled) Resolution → 1920x1080**.
 | --- | --- |
 | **iPhone / iPad** | Open **Control Center** → **Screen Mirroring** → pick **Vcast (your computer name)** |
 | **Mac** | Menu bar **Control Center** → **Screen Mirroring** → **Vcast (…)** |
-| **Android** | Install the **Vcast** app (see below), open it, tap your OBS computer, then **Cast screen → Start now** (or choose **Camera** to send the phone's camera) |
+| **Android** | Install the **Vcast** app (see below), open it, tap your OBS computer, then **Cast screen → Start now**. For the phone's camera use the separate **Vcast Camera** app |
 | **Windows laptop, Chromebook, Linux, Mac** | In Chrome, Edge, Firefox or Safari open the address shown in the dock, e.g. `https://192.168.1.20:8443`, and press **Share screen** |
 
 **Laptop browsers warn about the certificate.** Vcast uses a private
@@ -164,13 +164,33 @@ Any phone can send its **camera** to OBS as a live camera source, with its
 microphone, over the same Wi‑Fi or hotspot (no internet needed). Add a *Vcast
 Screen Receiver* source first (see above).
 
-- **Android, with the Vcast app:** open Vcast, choose **Camera** (back or
-  front), keep **Microphone** on if you want the sound, then tap your OBS
-  computer → **Send camera**. Allow the camera and microphone the first
-  time. While it runs, the app shows a preview so you can frame the shot.
-  **Switch camera** flips between front and back without stopping. Turn the
-  phone sideways for a landscape picture; OBS refits it automatically.
-- **iPhone, iPad or any phone without the app:** in the phone's browser
+- **Android: the Vcast Camera app.** Install **Vcast Camera**
+  (`vcast-camera.apk` from the release, or open `https://<PC-IP>:8443/camera`
+  on the phone). Open it, tap the receiver button and pick your OBS (or type
+  its address), then press **Start**. Allow the camera and microphone the
+  first time. The preview fills the screen before and while you send.
+  - Buttons on the screen: start/stop, front/back camera, microphone on/off,
+    **grid lines** on/off, flashlight and **orientation** (Auto, Portrait or
+    Landscape). OBS refits the picture when it turns.
+  - **Settings:** resolution (720p / 1080p), frame rate (30 / 60 where the
+    phone supports it), zoom (slider or pinch), focus (auto, tap to focus,
+    locked), exposure, **white balance** (auto, presets or a Kelvin slider),
+    **ISO** and shutter speed, stabilization, mirror for the front camera and
+    bitrate. Only what the phone's camera supports is shown, and the app
+    remembers your choices.
+  - It keeps sending with the screen off (a notification has Stop and Switch
+    camera).
+- **iPhone and iPad: the Vcast Camera app.** Install `vcast-camera.ipa` from
+  the release with Sideloadly or AltStore (it is not on the App Store; with a
+  free Apple ID it must be reinstalled every 7 days). It has the same
+  controls: grid lines, orientation, zoom, focus, exposure, white balance,
+  ISO and shutter. Full steps are in `ios/README.md`.
+- **Networks that work for both apps:** a Wi‑Fi router with or without
+  internet, the phone's own hotspot with the PC joined to it, or another
+  phone's hotspot that both join. Mobile data can be on or off; the app keeps
+  the camera on the local network and shows which network it is using. If
+  the Wi‑Fi drops for a moment it shows **Reconnecting…** and carries on.
+- **Any phone without the app (browser):** in the phone's browser
   (Safari or Chrome), open the address shown in the Vcast dock, e.g.
   `https://192.168.1.20:8443`. Accept the certificate warning, press
   **Start camera** and allow the camera and microphone. **Switch camera**
