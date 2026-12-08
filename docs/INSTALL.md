@@ -160,6 +160,8 @@ it again to stop.
 
 ### Phone camera (and microphone) into OBS
 
+**Step-by-step guide with screenshots: [CAMERA.md](CAMERA.md).**
+
 Any phone can send its **camera** to OBS as a live camera source, with its
 microphone, over the same Wi‑Fi or hotspot (no internet needed). Add a *Vcast
 Screen Receiver* source first (see above).

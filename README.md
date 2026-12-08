@@ -28,7 +28,7 @@ cast to a smart TV:
 | iPhone, iPad, Mac | Built-in **Screen Mirroring** (AirPlay). Pick "Vcast (your PC)" |
 | Android phone / tablet | The free **Vcast** Android app (in `android/`, served by OBS at `https://<pc>:8443/android`) |
 | Windows laptop, Chromebook, Linux, Mac | Open `https://<pc>:8443` in Chrome / Edge / Firefox / Safari and press **Share screen** |
-| **Phone camera** (any phone) | **Vcast Camera** app for Android (`vcast-camera.apk`) or iPhone (`vcast-camera.ipa`), or open `https://<pc>:8443` in the phone's browser → **Start camera**. Sends the camera plus microphone, with grid lines, ISO, white balance and orientation settings, over Wi‑Fi or a hotspot with no internet needed |
+| **Phone camera** (any phone) | **Vcast Camera** app for Android (`vcast-camera.apk`) or iPhone (`vcast-camera.ipa`), or open `https://<pc>:8443` in the phone's browser → **Start camera**. Sends the camera plus microphone, with grid lines, ISO, white balance and orientation settings, over Wi‑Fi or a hotspot with no internet needed. [Guide with screenshots](docs/CAMERA.md) |
 | Windows laptop **Win + K**, Android "Cast / Smart View" | Miracast, Windows OBS only: add the **Vcast Win+K Receiver** source. It drives Windows' built-in *Wireless Display* receiver (see [docs/INSTALL.md](docs/INSTALL.md)) |
 
 Every cast is shown at **1920 × 1080** by default, scaled to fit with black

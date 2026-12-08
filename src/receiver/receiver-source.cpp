@@ -678,6 +678,23 @@ obs_properties_t *receiver_properties(void *ptr)
 			   (web.empty() ? std::string("-") : web) + "\n\n" +
 			   obs_module_text("Vcast.Receiver.Help.Android") + "\n    " +
 			   (web.empty() ? std::string("-") : web + "android");
+
+	/* Vcast Camera apps (Android / iPhone): they list the receiver name, or connect by address. */
+	std::string host;
+	if (!web.empty()) {
+		size_t start = web.find("://");
+		start = start == std::string::npos ? 0 : start + 3;
+		size_t end = web.find_first_of(":/", start);
+		host = web.substr(start, end == std::string::npos ? std::string::npos : end - start);
+	}
+	uint16_t app_port = data ? data->receiver->app_port() : 0;
+	help += std::string("\n\n") + obs_module_text("Vcast.Receiver.Help.Camera") + "\n    " +
+		obs_module_text("Vcast.Receiver.Help.CameraPick") + " \"" + name + "\"";
+	if (!host.empty() && app_port != 0)
+		help += std::string("\n    ") + obs_module_text("Vcast.Receiver.Help.CameraAddress") + " " + host +
+			":" + std::to_string(app_port);
+	if (!web.empty())
+		help += std::string("\n    ") + obs_module_text("Vcast.Receiver.Help.CameraGet") + " " + web + "camera";
 #ifndef VCAST_HAVE_AIRPLAY
 	help += std::string("\n\n") + obs_module_text("Vcast.Receiver.Help.NoAirPlay");
 #else
