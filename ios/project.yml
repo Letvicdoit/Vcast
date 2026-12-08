@@ -1,0 +1,56 @@
+# XcodeGen spec: run `xcodegen` in this folder to create VcastCamera.xcodeproj.
+name: VcastCamera
+options:
+  bundleIdPrefix: com.vcast
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.5.0"
+    CURRENT_PROJECT_VERSION: "1"
+    IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+    ENABLE_BITCODE: NO
+targets:
+  VcastCamera:
+    type: application
+    platform: iOS
+    sources:
+      - path: VcastCamera
+    settings:
+      base:
+        PRODUCT_NAME: VcastCamera
+        PRODUCT_BUNDLE_IDENTIFIER: com.vcast.camera
+        INFOPLIST_FILE: VcastCamera/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+  # Unit tests for the pure logic. The Core sources are compiled straight into the test
+  # bundle, so the tests need no host app, camera or network.
+  VcastCameraTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: VcastCameraTests
+      - path: VcastCamera/Core
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.vcast.camera.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+schemes:
+  VcastCamera:
+    build:
+      targets:
+        VcastCamera: all
+        VcastCameraTests: [test]
+    test:
+      config: Debug
+      targets:
+        - VcastCameraTests

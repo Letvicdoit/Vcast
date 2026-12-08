@@ -1,0 +1,110 @@
+name: iOS Camera
+run-name: ${{ github.ref_name }} Vcast Camera iOS build
+on:
+  push:
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios.yaml'
+  workflow_dispatch:
+  workflow_call:
+    outputs:
+      artifactName:
+        description: Name of the uploaded IPA artifact
+        value: ${{ jobs.ios.outputs.artifactName }}
+permissions:
+  contents: read
+jobs:
+  ios:
+    name: Build Vcast Camera IPA 📱
+    runs-on: macos-15
+    outputs:
+      artifactName: vcast-camera-ios
+    defaults:
+      run:
+        shell: bash
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4.2.2
+
+      - name: Show Xcode 🔎
+        run: |
+          : Show Xcode 🔎
+          xcodebuild -version
+          xcrun simctl list runtimes
+
+      - name: Generate project 🛠️
+        run: |
+          : Generate project 🛠️
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Unit tests 🧪
+        run: |
+          : Unit tests 🧪
+          # Pick any available iPhone simulator (device names differ between Xcode versions).
+          udid="$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)["devices"]
+          for runtime in sorted(data, reverse=True):
+              if "iOS" not in runtime:
+                  continue
+              for d in data[runtime]:
+                  if d.get("isAvailable") and d["name"].startswith("iPhone"):
+                      print(d["udid"]); sys.exit(0)
+          ')"
+          echo "Simulator: ${udid}"
+          test -n "${udid}"
+          set -o pipefail
+          xcodebuild test \
+            -project VcastCamera.xcodeproj \
+            -scheme VcastCamera \
+            -destination "id=${udid}" \
+            -derivedDataPath "${RUNNER_TEMP}/dd-test" \
+            CODE_SIGNING_ALLOWED=NO \
+            | tee "${RUNNER_TEMP}/test.log" | grep -E "error:|warning: .*VcastCamera|Test Case .*(passed|failed)|Executed|\*\* TEST" || true
+          grep -q "\*\* TEST SUCCEEDED \*\*" "${RUNNER_TEMP}/test.log"
+
+      - name: Build (Release, unsigned) 🧱
+        run: |
+          : Build 🧱
+          set -o pipefail
+          xcodebuild build \
+            -project VcastCamera.xcodeproj \
+            -scheme VcastCamera \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "${RUNNER_TEMP}/dd" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            | tee "${RUNNER_TEMP}/build.log" | grep -E "error:|warning: .*\.swift|\*\* BUILD" || true
+          grep -q "\*\* BUILD SUCCEEDED \*\*" "${RUNNER_TEMP}/build.log"
+
+      - name: Package IPA 📦
+        run: |
+          : Package IPA 📦
+          app="${RUNNER_TEMP}/dd/Build/Products/Release-iphoneos/VcastCamera.app"
+          test -d "${app}"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' -c 'Print :CFBundleShortVersionString' -c 'Print :CFBundleDisplayName' "${app}/Info.plist"
+          rm -rf "${RUNNER_TEMP}/ipa"
+          mkdir -p "${RUNNER_TEMP}/ipa/Payload"
+          cp -R "${app}" "${RUNNER_TEMP}/ipa/Payload/"
+          (cd "${RUNNER_TEMP}/ipa" && zip -qry vcast-camera.ipa Payload)
+          ls -l "${RUNNER_TEMP}/ipa/vcast-camera.ipa"
+
+      - name: Upload IPA 📡
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: vcast-camera-ios
+          path: ${{ runner.temp }}/ipa/vcast-camera.ipa
+          if-no-files-found: error
+
+      - name: Upload logs 📋
+        if: always()
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: vcast-camera-ios-logs
+          path: |
+            ${{ runner.temp }}/test.log
+            ${{ runner.temp }}/build.log
+          if-no-files-found: ignore
