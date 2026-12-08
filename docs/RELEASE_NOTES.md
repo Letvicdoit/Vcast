@@ -1,3 +1,8 @@
+## What's new in 1.5.1
+
+- **Vcast Camera guide with screenshots:** [docs/CAMERA.md](CAMERA.md) walks through adding the receiver in OBS, the networks that work (router or hotspot, no internet needed), installing the app, picking the receiver, the camera settings and using several phones.
+- The Vcast Screen Receiver's properties in OBS now show the receiver name and the address (such as `192.168.1.20:48690`) to use in the Vcast Camera app, plus the Android download link.
+
 ## What's new in 1.5.0
 
 - **Phone camera into OBS.** Send a phone's camera (back or front) and its microphone to OBS as a live camera:
