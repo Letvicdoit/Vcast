@@ -17,10 +17,16 @@ jobs:
     permissions:
       contents: read
 
+  ios-build:
+    name: Build iOS Camera 📱
+    uses: ./.github/workflows/ios.yaml
+    permissions:
+      contents: read
+
   create-release:
     name: Create Release 🛫
     runs-on: ubuntu-24.04
-    needs: build-project
+    needs: [build-project, ios-build]
     defaults:
       run:
         shell: bash
@@ -76,6 +82,10 @@ jobs:
           for apk in vcast-android*/*.apk; do
             mv "${apk}" "${root_dir}"
           done
+          # The iPhone camera app (unsigned, for sideloading).
+          for ipa in vcast-camera-ios/*.ipa; do
+            mv "${ipa}" "${root_dir}"
+          done
 
           for variant_data in "${variants[@]}"; do
             IFS=';' read -r variant suffix <<< "${variant_data}"
@@ -97,7 +107,7 @@ jobs:
           cat docs/RELEASE_NOTES.md > ${{ github.workspace }}/CHECKSUMS.txt
           echo "" >> ${{ github.workspace }}/CHECKSUMS.txt
           echo "### Checksums" >> ${{ github.workspace }}/CHECKSUMS.txt
-          for file in ${{ github.workspace }}/@(*.exe|*.deb|*.ddeb|*.pkg|*.tar.xz|*.zip|*.apk); do
+          for file in ${{ github.workspace }}/@(*.exe|*.deb|*.ddeb|*.pkg|*.tar.xz|*.zip|*.apk|*.ipa); do
             echo "    ${file##*/}: $(sha256sum "${file}" | cut -d " " -f 1)" >> ${{ github.workspace }}/CHECKSUMS.txt
           done
 
@@ -121,3 +131,4 @@ jobs:
             ${{ github.workspace }}/*.ddeb
             ${{ github.workspace }}/*.tar.xz
             ${{ github.workspace }}/*.apk
+            ${{ github.workspace }}/*.ipa
