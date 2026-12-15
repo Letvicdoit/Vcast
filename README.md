@@ -7,7 +7,7 @@ directions:
 
 ## ⬇️ Download
 
-**[Get the latest release →](https://github.com/abahvictor360-sketch/Vcast/releases/latest)** · 🌐 **[Website & guide](https://abahvictor360-sketch.github.io/Vcast/)**
+**[Get the latest release →](https://github.com/Letvicdoit/Vcast/releases/latest)** · 🌐 **[Website & guide](https://letvicdoit.github.io/Vcast/)**
 
 | Your computer | Download |
 | --- | --- |
@@ -51,7 +51,7 @@ again and pick another TV to play on two or three TVs at once.
 
 **Vcast TV for Android TV / Google TV / Fire TV**: install `vcast-tv.apk`
 (in `android/tv/`) on the TV with the Downloader app
-(`abahvictor360-sketch.github.io/Vcast/tv`) and OBS can cast to it; phones
+(`letvicdoit.github.io/Vcast/tv`) and OBS can cast to it; phones
 with the Vcast app can too. Steps: [docs/INSTALL.md](docs/INSTALL.md#vcast-tv-for-android-tv-google-tv-and-fire-tv). The **Vcast** dock has the same controls, and both
 can give you a link that opens in VLC.
 
