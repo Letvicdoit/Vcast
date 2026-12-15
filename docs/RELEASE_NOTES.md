@@ -1,3 +1,7 @@
+## What's new in 1.6.1
+
+- **Vcam works with Vswitch as well as OBS.** The app now says **Choose receiver** and **Start sending** instead of "Choose OBS" and "Start sending to OBS". The receiver list shows Vswitch inputs (*Vswitch CAM 1*, *Vswitch CAM 2*…) next to OBS's Vcast Screen Receivers, and the hints name both. Nothing changes for OBS.
+
 ## What's new in 1.6.0
 
 - **Vcast Camera is now called Vcam.** The phone camera apps are `vcam.apk` (Android) and `vcam.ipa` (iPhone/iPad). Installing Vcam over Vcast Camera keeps your settings.
