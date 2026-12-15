@@ -7,14 +7,14 @@
     <string name="preview">Camera preview</string>
     <string name="start">Start</string>
     <string name="stop">Stop</string>
-    <string name="start_sending">Start sending to OBS</string>
+    <string name="start_sending">Start sending</string>
     <string name="stop_sending">Stop sending</string>
     <string name="switch_camera">Switch camera</string>
     <string name="mic_on">Microphone on</string>
     <string name="mic_off">Microphone off</string>
     <string name="settings">Camera settings</string>
     <string name="grid">Grid lines</string>
-    <string name="choose_receiver">Choose OBS</string>
+    <string name="choose_receiver">Choose receiver</string>
     <string name="orientation_short_auto">Auto</string>
     <string name="orientation_short_portrait">Portrait</string>
     <string name="orientation_short_landscape">Landscape</string>
@@ -22,7 +22,7 @@
 
     <!-- Status -->
     <string name="status_ready">Ready · %1$s</string>
-    <string name="status_no_receiver">Tap \"Choose OBS\" to pick a receiver</string>
+    <string name="status_no_receiver">Tap \"Choose receiver\" to pick Vswitch or OBS</string>
     <string name="status_connecting">Connecting to %1$s…</string>
     <string name="status_casting">Sending to %1$s</string>
     <string name="reconnecting">Connection lost · reconnecting…</string>
@@ -30,7 +30,7 @@
     <string name="network_wifi_no_internet">Wi-Fi (no internet)</string>
     <string name="network_ethernet">Ethernet</string>
     <string name="network_hotspot">This phone\'s hotspot</string>
-    <string name="network_mobile">Mobile data only: connect to the Wi-Fi or hotspot OBS is on</string>
+    <string name="network_mobile">Mobile data only: connect to the Wi-Fi or hotspot your computer is on</string>
     <string name="network_none">No network</string>
     <string name="status_camera_permission">Vcam needs the camera permission. Tap Start to allow it.</string>
     <string name="camera_permission_denied">Camera permission was not granted, so the camera cannot be sent.</string>
@@ -43,8 +43,8 @@
     <string name="error_start">Could not start the camera service</string>
 
     <!-- Receiver picker -->
-    <string name="receivers">OBS receivers on this network</string>
-    <string name="searching">Searching… Make sure OBS is open and has a Vcast Screen Receiver source, on the same Wi-Fi.</string>
+    <string name="receivers">Receivers on this network</string>
+    <string name="searching">Searching… Open Vswitch, or OBS with a Vcast Screen Receiver source, on the same Wi-Fi.</string>
     <string name="enter_address">Enter address…</string>
     <string name="manual">Connect by address</string>
     <string name="manual_hint">IP or IP:port, e.g. 192.168.1.20</string>
