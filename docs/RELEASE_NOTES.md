@@ -69,7 +69,7 @@
 | **Android TV / Google TV / Fire TV** | `vcast-tv.apk` — Vcast TV: makes the TV a screen OBS (and phones) can cast to |
 
 Requires **OBS Studio 32.2 or newer**. Close OBS before installing.
-Step-by-step instructions: [docs/INSTALL.md](https://github.com/abahvictor360-sketch/Vcast/blob/HEAD/docs/INSTALL.md)
+Step-by-step instructions: [docs/INSTALL.md](https://github.com/Letvicdoit/Vcast/blob/HEAD/docs/INSTALL.md)
 
 ### Quick start
 1. Install, open OBS, open **Docks → Vcast**, click **Add screen receiver to scene**.
@@ -78,6 +78,6 @@ Step-by-step instructions: [docs/INSTALL.md](https://github.com/abahvictor360-sk
 4. **Laptop:** open the address shown in the dock in Chrome/Edge and press **Share screen**.
 5. **Show OBS on TVs:** right-click the OBS preview → **Cast Program to** → pick a TV. Right-click again to add a 2nd or 3rd TV; click a ticked TV to stop it.
    **No internet?** Put everything on one hotspot or offline router; Vcast works the same. TVs can install the app from OBS: open `<PC-IP>:8443/tv` in Downloader.
-   **Android TV:** install the Downloader app on the TV, open `abahvictor360-sketch.github.io/Vcast/tv`, install and open **Vcast TV**, then cast to it from OBS.
+   **Android TV:** install the Downloader app on the TV, open `letvicdoit.github.io/Vcast/tv`, install and open **Vcast TV**, then cast to it from OBS.
 6. **Windows laptop with Win + K, Android Cast / Smart View (OBS on Windows):** click **Add Win+K receiver to scene** in the dock, then press **Win + K** on the laptop and pick the OBS computer.
 Every cast is shown at **1920 × 1080** (scaled to fit, with black bars when the shape differs; change it in the source's properties). If OBS itself is not 1920 × 1080, the Vcast dock offers a one-click **Set OBS to 1920 x 1080** button. The picture is fitted to the screen automatically; use **Fit to screen** if you moved it.

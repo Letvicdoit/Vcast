@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://abahvictor360-sketch.github.io/Vcast/sitemap.xml
+Sitemap: https://letvicdoit.github.io/Vcast/sitemap.xml

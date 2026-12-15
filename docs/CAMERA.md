@@ -14,7 +14,7 @@ You need:
 - **On the phone:** the Vcam app.
   - Android: `vcam.apk`.
   - iPhone/iPad: `vcam.ipa`.
-  - Both are on the [releases page](https://github.com/abahvictor360-sketch/Vcast/releases/latest).
+  - Both are on the [releases page](https://github.com/Letvicdoit/Vcast/releases/latest).
 
 > The screenshots below were taken from the real OBS plugin and the real Android app layout.
 > The camera picture in them is a drawn example scene. Your computer's address will be

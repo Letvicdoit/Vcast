@@ -5,8 +5,8 @@ Silicon and Intel) and Ubuntu 24.04.
 
 ## 1. Download
 
-Get the files from the [website](https://abahvictor360-sketch.github.io/Vcast/)
-or the [latest release](https://github.com/abahvictor360-sketch/Vcast/releases/latest):
+Get the files from the [website](https://letvicdoit.github.io/Vcast/)
+or the [latest release](https://github.com/Letvicdoit/Vcast/releases/latest):
 
 | Your device | File |
 | --- | --- |
@@ -130,8 +130,8 @@ pick the entry that starts with **Vcast**.
 couple of extra questions:
 
 1. Download `vcast-android.apk` on the phone. You can scan the QR code on the
-   [website](https://abahvictor360-sketch.github.io/Vcast/#download), use the
-   [latest release](https://github.com/abahvictor360-sketch/Vcast/releases/latest),
+   [website](https://letvicdoit.github.io/Vcast/#download), use the
+   [latest release](https://github.com/Letvicdoit/Vcast/releases/latest),
    or open `https://<OBS address>:8443/android` (the address in the Vcast
    dock plus `/android`; accept the certificate warning).
 2. Open the downloaded file. When Android says your browser *isn't allowed
@@ -332,14 +332,14 @@ Put it on as many TVs as you like and cast to all of them at once.
      **Install unknown apps** → turn on **Downloader**. If you don't see
      Developer options, open Settings → My Fire TV → About and click the
      device name 7 times.
-3. Open Downloader, type `abahvictor360-sketch.github.io/Vcast/tv` and press
+3. Open Downloader, type `letvicdoit.github.io/Vcast/tv` and press
    **Go**. It downloads `vcast-tv.apk`. **No internet?** Type the address
    shown in OBS's Vcast dock instead, e.g. `192.168.43.20:8443/tv`: OBS
    hands out the app itself.
 4. Press **Install**, then **Open**.
 
 **Other ways to install:** copy `vcast-tv.apk` from the
-[latest release](https://github.com/abahvictor360-sketch/Vcast/releases/latest)
+[latest release](https://github.com/Letvicdoit/Vcast/releases/latest)
 to a USB stick and open it with a file manager on the TV, or from a computer
 run `adb connect <tv-ip>` and `adb install vcast-tv.apk`.
 
