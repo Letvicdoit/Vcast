@@ -71,7 +71,7 @@ final class Connection {
         c.start(queue: queue)
         queue.asyncAfter(deadline: .now() + timeout) { [weak self] in
             guard let self = self, !self.ready, !self.finished else { return }
-            self.failConnect("Could not reach \(self.host):\(self.port). Is OBS running with a Vcast Screen Receiver, on the same Wi-Fi?")
+            self.failConnect("Could not reach \(self.host):\(self.port). Is Vswitch (or OBS with a Vcast Screen Receiver) open, on the same Wi-Fi?")
         }
     }
 
@@ -105,7 +105,7 @@ final class Connection {
     static func describe(_ err: NWError, host: String, port: UInt16) -> String {
         switch err {
         case .posix(let code) where code == .ECONNREFUSED:
-            return "\(host):\(port) refused the connection. Check the receiver's port in OBS."
+            return "\(host):\(port) refused the connection. Check the receiver's port in Vswitch or OBS."
         case .posix(let code) where code == .ETIMEDOUT || code == .EHOSTUNREACH || code == .ENETUNREACH:
             return "Could not reach \(host):\(port). Same Wi-Fi? Local Network allowed in Settings?"
         case .dns:

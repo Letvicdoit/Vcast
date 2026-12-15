@@ -13,7 +13,7 @@ struct ReceiverSheet: View {
                     if model.receivers.isEmpty {
                         HStack(spacing: 10) {
                             ProgressView()
-                            Text("Looking for OBS on this network…")
+                            Text("Looking for Vswitch or OBS on this network…")
                                 .foregroundColor(.secondary)
                         }
                     }
@@ -23,7 +23,7 @@ struct ReceiverSheet: View {
                 } header: {
                     Text("Receivers found")
                 } footer: {
-                    Text("In OBS, add a \"Vcast Screen Receiver\" source. The phone and the PC must be on the same Wi-Fi or hotspot (internet not needed).")
+                    Text("Open Vswitch (it receives Vcam with nothing to install), or add a \"Vcast Screen Receiver\" source in OBS. The phone and the PC must be on the same Wi-Fi or hotspot (internet not needed).")
                 }
 
                 if let last = model.lastReceiver, !model.receivers.contains(last) {
@@ -46,7 +46,7 @@ struct ReceiverSheet: View {
                 } header: {
                     Text("Connect by address")
                 } footer: {
-                    Text("OBS shows the address in the Vcast Screen Receiver's properties. Default port 48690.")
+                    Text("Vswitch shows its address under Sources. OBS shows it in the Vcast Screen Receiver's properties. Default port 48690.")
                 }
 
                 if model.broadcastBlocked {
